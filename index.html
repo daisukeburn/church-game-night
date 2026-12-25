@@ -120,7 +120,7 @@ body.phone header,body.phone main{display:none}
   <details id="buzzPanel">
     <summary>Buzzers: connect a phone or use the keyboard</summary>
     <div id="buzzGrid"></div>
-    <p id="buzzHow">Phone: scan the team's code. The phone must be signed in to Claude with an account you have invited to this page, otherwise it cannot connect. Keyboard: press the team's key on this computer. Walls of Jericho always uses the buzzers. Bible Quiz Showdown, Guess the Scene, Emoji Bible Riddles and Who Am I? use them when "First to buzz in" is chosen.</p>
+    <p id="buzzHow">Phone: scan the team's code. The phone must be signed in to Claude with an account you have invited to this page, otherwise it cannot connect. Keyboard: press the team's key on this computer. Bible Quiz Showdown, Guess the Scene, Emoji Bible Riddles and Who Am I? use them when "First to buzz in" is chosen.</p>
     <div id="buzzTest" aria-live="polite">Press a buzzer to test it.</div>
     <p><a href="#buzzer" id="asPhone">Use this device as a buzzer</a></p>
   </details>
@@ -260,8 +260,8 @@ const GAMES=[
  ['Tower of Babel Stack','Take turns dropping blocks that shrink and speed up. Do not topple it.'],
  ['Verse Builder','The words of a verse are shuffled. Tap them back into order against the clock.']
 ];
-/* Archived games stay in the program but are left off the menu. 5 is David vs Goliath. */
-const ARCHIVED=[5];
+/* Archived games stay in the program but are left off the menu. 2 is Walls of Jericho, 5 is David vs Goliath. */
+const ARCHIVED=[2,5];
 /* How to play, shown when a game opens and from its How to play button. One list per game, in menu order. */
 const RULES=[
  ['Who starts: Team 1 picks the first tile. Each team chooses one speaker, and only the speaker\u2019s answer counts.','Teams take turns picking a tile. The category is on top and the tile shows its points.','The team may talk it over, then the speaker answers and the host taps that answer. A right answer wins the points.','If the answer is wrong, one other team may steal.','When every tile is used, play the Final round: each team agrees on a wager for one last question.','With "First to buzz in" on, the first team to buzz answers, and a right answer lets that team pick the next tile.'],
@@ -442,7 +442,7 @@ function drawBuzz(){
  const g=$('buzzGrid');if(!g)return;
  g.innerHTML=S.teams.slice(0,S.n).map((t,i)=>{let qr='';try{const c=qrcode(0,'M');if(ONFILE)throw 0;c.addData(phoneLink(i));c.make();qr=c.createSvgTag({cellSize:4,margin:1,scalable:true})}catch(e){}
   return `<div class="bz" style="--c:var(--t${i})"><b>${esc(t.name)}</b>${qr?`<div class="qr">${qr}</div>`:''}<small>${room?phones[i]?phones[i]+(phones[i]>1?' phones':' phone')+' connected':'No phone connected yet':room===false?(WEB?'Buzzer service not reached':'Phones cannot connect in this view'):'Checking the phone link\u2026'}</small><span>Key <kbd>${KEYS[i].toUpperCase()}</kbd></span></div>`}).join('');
- const how=$('buzzHow');if(how&&WEB)how.textContent=ONFILE?'Phones need the game opened from its website address, not from a file on this computer. The keyboard keys still work.':'Phone: scan the team\u2019s code with the camera. No sign-in is needed, only internet. Keyboard: press the team\u2019s key on this computer. Walls of Jericho always uses the buzzers. Bible Quiz Showdown, Guess the Scene, Emoji Bible Riddles and Who Am I? use them when "First to buzz in" is chosen.';
+ const how=$('buzzHow');if(how&&WEB)how.textContent=ONFILE?'Phones need the game opened from its website address, not from a file on this computer. The keyboard keys still work.':'Phone: scan the team\u2019s code with the camera. No sign-in is needed, only internet. Keyboard: press the team\u2019s key on this computer. Bible Quiz Showdown, Guess the Scene, Emoji Bible Riddles and Who Am I? use them when "First to buzz in" is chosen.';
 }
 function hostPresence(){if(room&&!PHONE)room.presence({host:1,names:S.teams.slice(0,S.n).map(t=>t.name)}).catch(()=>{})}
 function peersChanged(ch){
