@@ -219,14 +219,14 @@ canvas.play{width:100%;max-width:max(700px,calc((100vh - 240px)*1.78));border-ra
     <span id="turnNote"></span>
     <button type="button" data-rules>How to play</button>
     <button id="toFinal" type="button">Final round</button>
-    <button id="newGame" type="button">New game</button>
+    <button id="newGame" type="button">Reset game</button>
     <button id="toHub" type="button">All games</button>
   </div>
   <div id="board"></div>
   <div id="final" hidden></div>
 </section>
 <section id="stage" hidden>
-  <div class="bar"><h2 id="stageTitle"></h2><button type="button" data-rules>How to play</button><button type="button" data-go="hub">All games</button></div>
+  <div class="bar"><h2 id="stageTitle"></h2><button type="button" data-rules>How to play</button><button type="button" data-reset>Reset game</button><button type="button" data-go="hub">All games</button></div>
   <div id="stageRoot"></div>
 </section>
 </main>
@@ -267,13 +267,13 @@ const RULES=[
  ['Who starts: Team 1 picks the first tile. Each team chooses one speaker, and only the speaker\u2019s answer counts.','Teams take turns picking a tile. The category is on top and the tile shows its points.','The team may talk it over, then the speaker answers and the host taps that answer. A right answer wins the points.','If the answer is wrong, one other team may steal.','When every tile is used, play the Final round: each team agrees on a wager for one last question.','With "First to buzz in" on, the first team to buzz answers, and a right answer lets that team pick the next tile.'],
  ['Who starts: Team 1 goes first, then the teams take turns in order. Each team sends a different member forward every turn.','On your team\u2019s turn a clue about a Bible person or place appears. Only the number of letters is shown. The team may help its member.','The member says the name. The host shows the answer and presses Yes or No. A right answer rolls the die, and the team\u2019s character walks that many spaces.','Stuck? Ask the host to show the scrambled letters. A right answer then moves only half the roll, rounded up.','A wrong answer means your character stays put, and the next team plays.','Green spaces send you forward and red spaces send you back. The clues get harder as you near the end.','The first team to reach the Promised Land wins 500 points and the game ends.'],
  ['Who starts: all teams start together on the countdown. Each team picks one tapper, and the rest of the team shouts when to stop.','This is a race, with no questions. The tapper uses the team\u2019s phone, its key on the keyboard, or its MARCH button.','Tap as fast as you can. Ten taps is one lap.','When the screen says HALT, stop tapping. Every tap during a halt costs your team half a lap.','Seven laps bring your team\u2019s wall down. The first team to do it wins 500 points and the game ends.','The other teams score 50 for each lap they finished.'],
- ['Who starts: Team 1 goes first, then the teams take turns in order. Each team chooses one speaker.','A Bible scene is hidden under 32 small numbered pieces of uneven shape. The pieces are cut differently for every scene.','On your team\u2019s turn, agree on one piece to remove, then the speaker guesses the scene or passes.','A right guess scores 25 points for every piece still covered, so guess early.','A wrong guess or a pass gives the next team a turn.','With "First to buzz in" on, the host removes pieces and any team may buzz to guess.','The game is six scenes. The team with the most points from them wins.'],
- ['Who starts: Team 1 goes first, then the teams take turns in order. Each team chooses one speaker.','A Bible person is described by three clues, shown one at a time. The first clue is the hardest.','The team may talk it over. The speaker answers after the first clue for 300, the second for 200, or the third for 100.','On your team\u2019s turn, either answer or ask for the next clue. The host shows the answer and presses Correct or Wrong.','A wrong answer shows all the clues and gives the next team one try for 100.','With "First to buzz in" on, a new clue appears every 8 seconds and the first team to buzz answers.','The game is eight people. The team with the most points wins.'],
+ ['Who starts: Team 1 goes first, then the teams take turns in order. Each team chooses one speaker.','A Bible scene is hidden under 32 numbered pieces of uneven shape. Every piece is the same size, and the pieces are cut differently for every scene.','On your team\u2019s turn, agree on one piece to remove, then the speaker guesses the scene out loud or passes.','To guess, the host presses Guess the scene and taps what the speaker said on the list. The game says if it is right, so the host does not need to know the picture.','A right guess scores 25 points for every piece still covered, so guess early.','A wrong guess or a pass gives the next team a turn.','With "First to buzz in" on, the host removes pieces and any team may buzz to guess.','The game is six scenes. The team with the most points from them wins.'],
+ ['Who starts: Team 1 goes first, then the teams take turns in order. Each team chooses one speaker.','A Bible person is described by three clues, shown one at a time. The first clue is the hardest.','The team may talk it over. The speaker answers after the first clue for 300, the second for 200, or the third for 100.','On your team\u2019s turn, either answer out loud or ask for the next clue.','The host presses Check the answer and taps the name the speaker said. The game says if it is right, so the host does not need to know it.','A wrong answer shows all the clues and gives the next team one try for 100.','With "First to buzz in" on, a new clue appears every 8 seconds and the first team to buzz answers.','The game is eight people. The team with the most points wins.'],
  ['Who starts: Team 1 attacks first and Team 2 defends. Then the teams swap, so every team attacks once.','Attacking team: one member slings stones with the mouse. Drag back from the sling and let go. Change shooter whenever you like.','Defending team: one member is Goliath at the keyboard. The left and right arrows move him, and holding Space raises the shield for about two seconds.','The rest of the defending team does the Bible task on the screen, out loud. The host presses +1 for each right answer. Goliath\u2019s player may not help.','The round ends the moment the task is finished, so a fast team gives the attackers less time. A round also stops after two and a half minutes.','Every stone that strikes Goliath\u2019s head counts for the attackers. The raised shield and the armour stop the stone.','After every team has attacked, the team with the most head hits wins. Each hit is worth 100 points.'],
- ['Who starts: Team 1 goes first, then the teams take turns in order. Each team chooses one speaker.','Three emoji stand for a Bible story. The team may talk it over, then the speaker says what the story is.','A fast answer scores more: 300 in the first 10 seconds, then 200, then 100.','A hint names the book of the Bible and costs 100.','The host shows the answer and presses Correct or Wrong. After a wrong answer the next team may steal for 100.','With "First to buzz in" on, the first team to buzz answers, and a wrong answer locks that team out of the riddle.','The game is ten riddles. The team with the most points from them wins.'],
+ ['Who starts: Team 1 goes first, then the teams take turns in order. Each team chooses one speaker.','Three emoji stand for a Bible story. The team may talk it over, then the speaker says what the story is.','A fast answer scores more: 300 in the first 10 seconds, then 200, then 100.','A hint names the book of the Bible and costs 100.','The host presses Check the answer and taps the story the speaker said. The game says if it is right, so the host does not need to know it. After a wrong answer the next team may steal for 100.','With "First to buzz in" on, the first team to buzz answers, and a wrong answer locks that team out of the riddle.','The game is ten riddles. The team with the most points from them wins.'],
  ['Who starts: everyone plays at once, as individuals. Type every player\u2019s name in the box, one per line.','Each round shows one question. Everyone answers at the same time by holding up A, B, C or D. No helping.','The host shows the answer, then taps every player who got it wrong. A lion takes them out.','Questions get harder each round.','The last one standing wins and the game ends. No team points here.'],
  ['Who starts: Team 1 flips first. Send a different member to the screen every turn.','On your team\u2019s turn, the member flips two cards. The team may call out where the animals are.','A matching pair of animals scores 100 and your team goes again.','A miss turns the cards back, raises the flood by one, and passes the turn to the next team.','The game ends when every pair is found, or after 12 misses when the flood comes.'],
- ['Who starts: Team 1 acts first, then the teams take turns in order. Send a different actor every turn.','The actor spins the wheel for a category.','Everyone else closes their eyes. The actor presses and holds the button to see what to act.','Start the clock. The actor acts it out with no words and no sounds, and only the actor\u2019s own team may guess.','If the team guesses before time runs out, it scores 200.','The time gets shorter each round, from 60 seconds down to 30.','Every team gets three turns. The team with the most points wins.'],
+ ['Who starts: Team 1 acts first, then the teams take turns in order. Send a different actor every turn.','The actor spins the wheel for a category.','Everyone else closes their eyes. The actor presses and holds the button to see what to act.','Start the clock. The actor acts it out with no words and no sounds, and only the actor\u2019s own team may guess.','When the team says it, the actor calls out "Yes!" and the host presses Got it. If that happens before time runs out, the team scores 200.','The time gets shorter each round, from 60 seconds down to 30.','Every team gets three turns. The team with the most points wins.'],
  ['Who starts: Team 1 drops the first block, then the teams take turns in order. Send a different member every turn.','There are no questions here, only timing. The team may call out when to drop.','A block slides from side to side. Press Drop the block when it is over the tower.','Every block that stays on scores 50.','Blocks get narrower and faster as the tower grows.','If the middle of your block lands past the edge of the block below, the tower falls, every other team gets 200, and the game ends.'],
  ['Who starts: Team 1 builds first, then the teams take turns in order. Send a different member to the screen every turn.','On your team\u2019s turn, the words of a Bible verse appear in a shuffled pile. The team may call out the next word.','The member taps the words in the right order to build the verse. The clock is running.','A wrong word costs 3 seconds.','Finishing scores 100 plus 10 for every second left. Running out of time scores 10 for each word placed.','Verses get longer each round. Every team gets three turns, and the team with the most points wins.']
 ];
@@ -520,12 +520,13 @@ function finale(){
  endShow('Final scores',tied.length>1?`It is a tie: ${tied.map(r=>S.teams[r.i].name).join(' and ')}!`:`${S.teams[f.i].name} wins the night!`,
   rows.map(r=>({i:r.i,top:tied.includes(r),note:`${r.s} points`,big:'\u2605 '+r.w})),'<button type="button" data-endclose>Close</button>');
 }
+let P=null;
 const G={hi:-1,heat:0,tally:[0,0,0,0],esc,beep,good,bad,
  /* Call when a game is over. Without a headline, the team that earned the most in this game is named the winner. */
  finish(headline){
   if(!S||S.view==='hub')return;
   const n=S.n,rows=S.teams.slice(0,n).map((t,i)=>({i,g:G.tally[i]})).sort((a,b)=>b.g-a.g),top=rows[0].g,w=rows.filter(r=>r.g===top);
-  if(!G.credited){G.credited=true;if(top>0)w.forEach(r=>S.wins[r.i]++);drawScores();save()}
+  if(!G.credited){G.credited=true;G.starred=top>0?w.map(r=>r.i):[];G.starred.forEach(i=>S.wins[i]++);drawScores();save()}
   const head=headline||(top<=0?'Game over':w.length>1?`A tie: ${w.map(r=>S.teams[r.i].name).join(' and ')}!`:`${S.teams[w[0].i].name} wins this game!`);
   endShow(GAMES[S.view==='quiz'?0:+S.view][0]+' is over',head,rows.map(r=>({i:r.i,top:r.g===top&&top>0,note:`this game ${r.g>0?'+':''}${r.g}`,big:'\u2605 '+S.wins[r.i]})),
    '<button type="button" class="gold" data-again>Play again</button><button type="button" data-go="hub">All games</button><button type="button" data-endclose>Close</button>');
@@ -540,6 +541,13 @@ const G={hi:-1,heat:0,tally:[0,0,0,0],esc,beep,good,bad,
  nextQ(l=1){const d=deck[l];if(!d.length)d.push(...G.shuffle(TIER[l].map((_,i)=>i)));return TIER[l][d.pop()]},
  css(id,t){if(!$(id)){const s=document.createElement('style');s.id=id;s.textContent=t;document.head.append(s)}},
  onTap(fn){BUZ.tap=fn},offTap(){BUZ.tap=null},
+ /* The game checks a spoken answer itself, so the host does not need to know it: the host taps what the team said from a list.
+    options are strings, answer is the right one’s index, dead lists indexes already tried. cb(true or false, index tapped or -1). */
+ pick(team,options,answer,dead,cb){P={cb,answer};A=null;$('clock').className='';$('card').style.setProperty('--g','var(--gold)');
+  $('qCat').textContent='Check the answer';$('qVal').textContent='';$('qWho').textContent=S.teams[team].name+' answered';$('qWho').style.setProperty('--c',`var(--t${team})`);
+  $('qText').className='';$('qText').textContent='Host: tap what the team said.';
+  $('opts').innerHTML=options.map((o,i)=>`<button type="button" class="opt" data-pk="${i}" ${dead&&dead.includes(i)?'disabled':''}>${esc(o)}</button>`).join('');
+  $('after').innerHTML='<button type="button" data-pk="-1">Something else: wrong answer</button><button type="button" data-pkback>Back, not answered yet</button>';$('overlay').hidden=false},
  listen(cb,ex=[]){BUZ.cb=cb;BUZ.ex=ex},unlisten(){BUZ.cb=null},buzzMode:()=>!!S.buzz,
  on(root,h){root.onclick=e=>{const b=e.target.closest('[data-a]');if(b&&h[b.dataset.a])h[b.dataset.a](b)}},
  /* lvl 1 to 3; left out, the level climbs by itself as more questions are asked in the game */
@@ -687,6 +695,8 @@ function finalStep(){
   b.hidden=true;good();drawScores();save();
  }
 }
+/* Reset the game on screen: take back the points and the star it gave, then start it again from the beginning. */
+function resetGame(){S.teams.forEach((t,i)=>{t.score-=G.tally[i]||0});if(G.credited&&G.starred)G.starred.forEach(i=>{S.wins[i]=Math.max(0,S.wins[i]-1)});G.starred=null;P=null;A=null;$('overlay').hidden=true;show(S.view)}
 function newGame(){S.used=Array(25).fill(false);S.turn=0;S.qp=[0,0,0,0];F=null;show('quiz')}
 
 /* ---- events ---- */
@@ -695,6 +705,9 @@ document.addEventListener('click',e=>{
  if(d.adj!==undefined){S.teams[+d.adj].score+=+d.by;drawScores();save()}
  else if(d.go)show(d.go)
  else if('again' in d)show(S.view)
+ else if(d.pk!==undefined){if(!P)return;const p=P,i=+d.pk;P=null;$('overlay').hidden=true;p.cb(i===p.answer,i)}
+ else if('pkback' in d){const p=P;P=null;$('overlay').hidden=true;if(p)p.cb(null,-2)}
+ else if('reset' in d){if(d.sure){delete d.sure;t.textContent='Reset game';resetGame()}else{d.sure=1;t.textContent='Tap again to reset';setTimeout(()=>{delete t.dataset.sure;t.textContent='Reset game'},3500)}}
  else if('endclose' in d)$('end').hidden=true
  else if(t.id==='finale')finale()
  else if('rules' in d)showRules(S.view==='quiz'?0:+S.view)
@@ -719,7 +732,7 @@ document.addEventListener('click',e=>{
  else if(t.id==='finalStep')finalStep()
  else if(t.id==='finalBack'){F=null;show('quiz')}
  else if(t.id==='resetScores'){S.teams.forEach(x=>x.score=0);S.wins=[0,0,0,0];drawScores();save()}
- else if(t.id==='newGame'){if(t.dataset.sure){delete t.dataset.sure;t.textContent='New game';newGame()}else{t.dataset.sure=1;t.textContent='Tap again to clear the board';setTimeout(()=>{delete t.dataset.sure;t.textContent='New game'},3500)}}
+ else if(t.id==='newGame'){if(t.dataset.sure){delete t.dataset.sure;t.textContent='Reset game';newGame()}else{t.dataset.sure=1;t.textContent='Tap again to clear the board';setTimeout(()=>{delete t.dataset.sure;t.textContent='Reset game'},3500)}}
 });
 $('clock').addEventListener('animationend',()=>{if((Q&&!Q.done)||(A&&!A.done))bad()});
 document.addEventListener('input',e=>{
