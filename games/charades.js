@@ -4,10 +4,8 @@ REG[9]={mount(root,G){
 .ch{display:flex;flex-wrap:wrap;gap:28px;align-items:center}
 .wheelbox{position:relative;width:min(340px,80vw);aspect-ratio:1;flex:none}
 .wheelbox::before{content:"";position:absolute;left:50%;top:-6px;transform:translateX(-50%);border:16px solid transparent;border-top:28px solid var(--gold);z-index:2}
-.wheel{position:absolute;inset:0;border-radius:50%;border:6px solid var(--gold);transition:transform 3.5s cubic-bezier(.15,.8,.2,1);
- background:conic-gradient(#e2504c 0 60deg,#2f8fe0 0 120deg,#e39a1c 0 180deg,#27a877 0 240deg,#9a63e6 0 300deg,#d9578f 0)}
-.wheel span{position:absolute;left:50%;top:50%;width:0;height:0;display:grid;place-items:center}
-.wheel span b{display:block;width:120px;text-align:center;font-weight:800;font-size:15px;line-height:1.1;color:#fff;transform:translateY(calc(min(340px,80vw)*-.31));text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.wheel{position:absolute;inset:0;border-radius:50%;border:6px solid var(--gold);overflow:hidden;transition:transform 3.5s cubic-bezier(.15,.8,.2,1)}
+.wheel svg{display:block;width:100%;height:100%}
 .chcard{flex:1;min-width:280px;display:flex;flex-direction:column;gap:14px}
 .chcard h3{font-size:clamp(24px,3.4vw,44px)}
 .chcard .secret{font:400 clamp(26px,4vw,52px)/1.15 var(--display);color:var(--gold);min-height:2.4em}
@@ -20,10 +18,13 @@ REG[9]={mount(root,G){
   ['Old Testament',['Adam and Eve and the serpent','Jacob\u2019s ladder','Joseph and his coat of many colours','Ruth gleaning in the field','Elijah and the fire from heaven','David playing the harp','Baby Moses in the bulrushes']],
   ['Actor\u2019s choice',['Any Bible story you choose']]
  ];
+ /* The wheel is one drawing: six wedges, each with its own label down the middle, so a label can never sit on the wrong colour. Wedge i is centred i*60+30 degrees clockwise from the top. */
+ const WCOL=['#e2504c','#2f8fe0','#e39a1c','#27a877','#9a63e6','#d9578f'],pt=a=>(150*Math.sin(a*Math.PI/180)).toFixed(1)+' '+(-150*Math.cos(a*Math.PI/180)).toFixed(1);
+ const wheelSvg=`<svg viewBox="-152 -152 304 304" xmlns="http://www.w3.org/2000/svg">${CATS.map((c,i)=>`<path d="M0 0L${pt(i*60)}A150 150 0 0 1 ${pt(i*60+60)}Z" fill="${WCOL[i]}" stroke="#1d2a4d" stroke-width="3"/><text transform="rotate(${i*60+30-90}) translate(90 0)" text-anchor="middle" dominant-baseline="central" font-family="Nunito,Segoe UI,sans-serif" font-weight="900" font-size="16" fill="#fff" stroke="#1d2a4d" stroke-width="3.5" paint-order="stroke">${G.esc(c[0])}</text>`).join('')}<circle r="15" fill="#fff" stroke="#1d2a4d" stroke-width="4"/></svg>`;
  let t=0,rot=0,phase='spin',cat=0,secret='',left=60,iv=0,to=0,used={},turns=0;
  const secs=()=>[60,50,40,30][Math.min(3,Math.floor(turns/G.n))];
  root.innerHTML=`<div class="gbar"><span class="note"></span></div><div class="ch">
-  <div class="wheelbox"><div class="wheel">${CATS.map((c,i)=>`<span style="transform:rotate(${i*60+30}deg)"><b>${c[0]}</b></span>`).join('')}</div></div>
+  <div class="wheelbox"><div class="wheel">${wheelSvg}</div></div>
   <div class="chcard"><h3></h3><div class="secret"></div><div class="time" hidden></div><div class="gbar">
    <button type="button" class="gold" data-a="spin">Spin the wheel</button>
    <button type="button" data-a="peek">Actor: press and hold to see</button>
