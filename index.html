@@ -64,6 +64,8 @@ main{flex:1;overflow:auto;padding:20px}
 #setup select{width:6em}
 #setup input{border-left:12px solid var(--c)}
 #setup #buzzMode{width:10em}
+.nobuzz #buzzPanel,.nobuzz #setup label[for=buzzMode]{display:none!important}
+.team button.give{width:auto;height:auto;border-radius:99px;padding:2px 9px;font:900 12px var(--body);text-transform:uppercase;letter-spacing:.04em;background:#fff;white-space:nowrap}
 #buzzPanel{background:#fff;border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);border-radius:20px;padding:12px 16px;margin:-8px 0 24px}
 #buzzPanel summary{cursor:pointer;font:400 22px var(--display)}
 #buzzGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:14px 0}
@@ -277,7 +279,7 @@ const RULES=[
  ['Who starts: Team 1 drops the first block, then the teams take turns in order. Send a different member every turn.','There are no questions here, only timing. The team may call out when to drop.','A block slides from side to side. Press Drop the block when it is over the tower.','Every block that stays on scores 50.','Blocks get narrower and faster as the tower grows.','If the middle of your block lands past the edge of the block below, the tower falls, every other team gets 200, and the game ends.'],
  ['Who starts: Team 1 builds first, then the teams take turns in order. Send a different member to the screen every turn.','On your team\u2019s turn, the words of a Bible verse appear in a shuffled pile. The team may call out the next word.','The member taps the words in the right order to build the verse. The clock is running.','A wrong word costs 3 seconds.','Finishing scores 100 plus 10 for every second left. Running out of time scores 10 for each word placed.','Verses get longer each round. Every team gets three turns, and the team with the most points wins.']
 ];
-function showRules(i){$('rulesTitle').textContent='How to play '+GAMES[i][0];$('rulesPic').innerHTML=window.DRAW?DRAW.pic(DRAW.cards[i]):'';$('rulesList').innerHTML=RULES[i].map(r=>`<li>${esc(r)}</li>`).join('');$('rules').hidden=false}
+function showRules(i){$('rulesTitle').textContent='How to play '+GAMES[i][0];$('rulesPic').innerHTML=window.DRAW?DRAW.pic(DRAW.cards[i]):'';$('rulesList').innerHTML=RULES[i].filter(r=>BUZZERS||!/buzz/i.test(r)).concat(i===7?[]:['The host can change whose turn it is at any time: press Give turn beside a team\u2019s name at the top of the screen.']).map(r=>`<li>${esc(r)}</li>`).join('');$('rules').hidden=false}
 const GLASS=['#ff5a5f','#2f9bff','#ff9f1c','#22b86b','#8b5cf6'];
 const CARD=['#ff5a5f','#ff9f1c','#e8a04a','#8b5cf6','#22b86b','#2f9bff','#10b3a3','#f2542d','#7a5cff','#ec4899','#f59e0b','#0ea5e9'];
 /* Generated artwork is listed here once it is added: ART.cards[i] is the menu picture for game i+1. */
@@ -407,6 +409,8 @@ const HARD=[
 const TIER={1:EXTRA,2:MID,3:HARD};
 const LEVEL=['','Level 1: warm-up','Level 2: harder','Level 3: expert'],LCOL=['','var(--ok)','#ff9f1c','var(--bad)'];
 const REG={0:{}};
+/* Buzzers are switched off for now: every game runs by team turns, and the host can hand the turn to any team. Set to true to bring the phone and keyboard buzzers back. */
+const BUZZERS=false;
 let S,Q=null,F=null,A=null,ac=null,cur=null,deck={1:[],2:[],3:[]},rdeck={},kinds=[];
 const KIND={emoji:'Emoji riddle',verse:'Finish the verse',who:'Who am I?',ana:'Name from the clue'};
 const testament=ref=>/^(Matthew|Mark|Luke|John|Acts)\b/.test(ref)?'New Testament':'Old Testament';
@@ -506,7 +510,7 @@ function drawPhone(){
 }
 function drawPhoneName(){const e=$('pname');if(e)e.textContent=(pnames&&pnames[pteam])||('Team '+(pteam+1))}
 function drawPhoneStat(){const e=$('pstat');if(!e)return;e.textContent=room===null?'Connecting\u2026':room===false?(WEB?'This phone cannot reach the buzzer service. Check its internet connection, then scan again.':'This phone cannot connect. Sign in to Claude with an account that was invited to this page, then scan again.'):room.connected()?'Connected. Tap as soon as you know the answer.':'Connecting to the game screen\u2026'}
-addEventListener('keydown',e=>{if(PHONE||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))return;const i=KEYS.indexOf((e.key||'').toLowerCase());if(i>=0)buzz(i)});
+addEventListener('keydown',e=>{if(PHONE||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))return;const i=KEYS.indexOf((e.key||'').toLowerCase());if(i>=0&&BUZZERS)buzz(i)});
 /* ---- shared kit for the other games ---- */
 /* ---- endings: a results card for one game, and the final scores for the whole night ---- */
 function endShow(sub,head,rows,btns){
@@ -548,7 +552,7 @@ const G={hi:-1,heat:0,tally:[0,0,0,0],esc,beep,good,bad,
   $('qText').className='';$('qText').textContent='Host: tap what the team said.';
   $('opts').innerHTML=options.map((o,i)=>`<button type="button" class="opt" data-pk="${i}" ${dead&&dead.includes(i)?'disabled':''}>${esc(o)}</button>`).join('');
   $('after').innerHTML='<button type="button" data-pk="-1">Something else: wrong answer</button><button type="button" data-pkback>Back, not answered yet</button>';$('overlay').hidden=false},
- listen(cb,ex=[]){BUZ.cb=cb;BUZ.ex=ex},unlisten(){BUZ.cb=null},buzzMode:()=>!!S.buzz,
+ listen(cb,ex=[]){BUZ.cb=cb;BUZ.ex=ex},unlisten(){BUZ.cb=null},buzzMode:()=>BUZZERS&&!!S.buzz,
  on(root,h){root.onclick=e=>{const b=e.target.closest('[data-a]');if(b&&h[b.dataset.a])h[b.dataset.a](b)}},
  /* lvl 1 to 3; left out, the level climbs by itself as more questions are asked in the game */
  testament,
@@ -588,13 +592,14 @@ function drawA(){
 }
 
 function drawScores(){
- const hi=S.view==='quiz'?(F?-1:S.turn):S.view==='hub'?-1:G.hi;
+ const hi=S.view==='quiz'?(F?-1:S.turn):S.view==='hub'?-1:G.hi,give=S.view==='quiz'?!F:S.view!=='hub'&&!!G.setTurn;
  $('scores').innerHTML=S.teams.slice(0,S.n).map((t,i)=>`<div class="team${i===hi?' turn':''}" style="--c:var(--t${i})">
   <div><b>${esc(t.name)}</b>${i===hi?`<div class="tag">${S.view==='quiz'?'Your pick':'Your turn'}</div>`:''}</div>
   <span class="won" title="Games won">\u2605 ${S.wins[i]}</span>
   <span class="pts${prev[i]!==undefined&&prev[i]!==t.score?' bump':''}">${t.score}</span>
   <button type="button" data-adj="${i}" data-by="-100" aria-label="Take 100 from ${esc(t.name)}">&minus;</button>
-  <button type="button" data-adj="${i}" data-by="100" aria-label="Give 100 to ${esc(t.name)}">+</button></div>`).join('');
+  <button type="button" data-adj="${i}" data-by="100" aria-label="Give 100 to ${esc(t.name)}">+</button>
+  ${give&&i!==hi?`<button type="button" class="give" data-give="${i}" aria-label="Give the turn to ${esc(t.name)}">Give turn</button>`:''}</div>`).join('');
  prev=S.teams.map(t=>t.score);
 }
 function drawHub(){
@@ -613,12 +618,13 @@ function drawBoard(){
  $('toFinal').className=S.used.every(Boolean)?'gold':'';
 }
 function show(v){
+ if(!BUZZERS)S.buzz=0;
  v=String(v);const was=S.view==='hub'||!cur&&S.view!=='quiz'?'hub':S.view;
  BUZ.tap=null;BUZ.cb=null;
  if(cur){try{cur.unmount&&cur.unmount()}catch(e){}cur=null;$('stageRoot').onclick=null;$('stageRoot').innerHTML=''}
  const g=/^\d+$/.test(v)&&+v>0&&REG[+v]?+v:null;
  if(g===null&&v!=='quiz')v='hub';
- G.hi=-1;G.heat=0;G.tally=[0,0,0,0];G.credited=false;$('end').hidden=true;S.view=v;$('hub').hidden=v!=='hub';$('quiz').hidden=v!=='quiz';$('stage').hidden=g===null;
+ G.setTurn=null;G.hi=-1;G.heat=0;G.tally=[0,0,0,0];G.credited=false;$('end').hidden=true;S.view=v;$('hub').hidden=v!=='hub';$('quiz').hidden=v!=='quiz';$('stage').hidden=g===null;
  if(v==='hub')drawHub();else if(v==='quiz'){drawBoard();$('board').hidden=!!F;$('final').hidden=!F}
  else{$('stageTitle').textContent=GAMES[g][0];cur=REG[g];try{cur.mount($('stageRoot'),G)}catch(e){$('stageRoot').textContent='This game could not start. Go back to All games and try again.'}}
  drawScores();save();
@@ -705,6 +711,10 @@ document.addEventListener('click',e=>{
  if(d.adj!==undefined){S.teams[+d.adj].score+=+d.by;drawScores();save()}
  else if(d.go)show(d.go)
  else if('again' in d)show(S.view)
+ /* the host hands the turn to a team */
+ else if(d.give!==undefined){const i=+d.give;
+  if(S.view==='quiz'){if(F)return;if(Q&&!Q.done){Q.team=i;drawQ()}else{S.turn=i;drawBoard()}drawScores();save()}
+  else if(G.setTurn&&G.setTurn(i)!==false){G.hi=i;drawScores()}}
  else if(d.pk!==undefined){if(!P)return;const p=P,i=+d.pk;P=null;$('overlay').hidden=true;p.cb(i===p.answer,i)}
  else if('pkback' in d){const p=P;P=null;$('overlay').hidden=true;if(p)p.cb(null,-2)}
  else if('reset' in d){if(d.sure){delete d.sure;t.textContent='Reset game';resetGame()}else{d.sure=1;t.textContent='Tap again to reset';setTimeout(()=>{delete t.dataset.sure;t.textContent='Reset game'},3500)}}
@@ -770,7 +780,7 @@ const PM=/^#buzzer(?:-([1-4]))?$/.exec(location.hash)||(/^[1-4]$/.test(QS.get('t
 if(PM)phoneStart(+PM[1]||0);
 else window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 $('asPhone').addEventListener('click',e=>{e.preventDefault();try{location.hash='buzzer'}catch(_){}phoneStart(0)});
-roomInit();
+if(BUZZERS||PM)roomInit();else document.body.classList.add('nobuzz');
 </script>
 </body>
 </html>
