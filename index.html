@@ -277,7 +277,7 @@ const GAMES=[
  ['Daniel in the Lions\u2019 Den','Everyone plays at once. A wrong answer wakes a lion.'],
  ['Ark Memory Match','Pair up the animals before the flood water rises.'],
  ['Bible Charades Spinner','Spin, act it out, and beat the timer.'],
- ['Babel: Put It in Order','Arrange a Bible list in the right order before the tower of Babel is pulled down.'],
+ ['Babel: Put It in Order','Take the blocks off the tower of Babel and set them in the right Bible order.'],
  ['Verse Builder','The words of a verse are shuffled. Tap them back into order against the clock.'],
  ['True or Twisted','Is the verse the exact King James wording, or has one word been quietly changed?']
 ];
@@ -295,7 +295,7 @@ const RULES=[
  ['Who starts: everyone plays at once, as individuals. Type every player\u2019s name in the box, one per line.','Each round shows one question. Everyone answers at the same time by holding up A, B, C or D. No helping.','The host shows the answer, then taps every player who got it wrong. A lion takes them out.','Questions get harder each round.','The last one standing wins and the game ends. No team points here.'],
  ['Who starts: Team 1 flips first. Send a different member to the screen every turn.','On your team\u2019s turn, the member flips two cards. The team may call out where the animals are.','A matching pair of animals scores 100 and your team goes again.','A miss turns the cards back, raises the flood by one, and passes the turn to the next team.','The game ends when every pair is found, or after 12 misses when the flood comes.'],
  ['Who starts: Team 1 acts first, then the teams take turns in order. Send a different actor every turn.','The actor spins the wheel for a category.','Everyone else closes their eyes. The actor presses and holds the button to see what to act.','Start the clock. The actor acts it out with no words and no sounds, and only the actor\u2019s own team may guess.','When the team says it, the actor calls out "Yes!" and the host presses Got it. If that happens before time runs out, the team scores 200.','The time gets shorter each round, from 60 seconds down to 30.','Every team gets three turns. The team with the most points wins.'],
- ['Who starts: Team 1 goes first, then the teams take turns in order. Each team sends one member to the mouse, and the team calls out the order.','Press Start. A Bible list appears, shuffled: the days of creation, the ten commandments, books of the Bible and more.','Drag each card with the mouse and drop it on its place. The cards in between move along. Keep going until the list is in the right order.','Behind you the tower of Babel stands twelve blocks high. A block is taken off as the seconds pass, one for every twelfth of the time allowed, which is ten seconds a card.','When the team is done, press the space bar. The turn also ends by itself after twice the time allowed.','Score: 50 for every card in the right place, plus 25 for every block still standing. The block bonus is shared out by how much of the list is right, so a fast wrong answer earns little.','The game shows which cards were right and where the others belong, with the sum it used.','Every team gets three lists, and they get harder. The team with the most points wins.'],
+ ['Who starts: Team 1 goes first, then the teams take turns in order. Each team sends one member to the mouse, and the team calls out the order.','Press Start. The tower of Babel appears, and every block carries one item of a Bible list: the days of creation, the ten commandments, books of the Bible and more. The blocks are stacked out of order.','Drag each block off the tower and drop it on its numbered place in the box, so the list is in the right order. The tower comes down as you build the list.','You can drag a block from one place to another, or back onto the tower. A plain tap also works: it sends a block to the first empty place.','When the team is done, press the space bar. The turn also ends by itself after twice the time allowed.','Score: 50 for every block in the right place. Time bonus: the time allowed is ten seconds a block, and every second you save is worth 3. The bonus is shared out by how much of the list is right, so a fast wrong answer earns little.','The game shows which blocks were right and what belongs in the other places, with the sum it used.','Every team gets three lists, and they get harder. The team with the most points wins.'],
  ['Who starts: Team 1 builds first, then the teams take turns in order. Send a different member to the screen every turn.','On your team\u2019s turn, the words of a Bible verse appear in a shuffled pile. The team may call out the next word.','The member taps the words in the right order to build the verse. The clock is running.','A wrong word costs 3 seconds.','Finishing scores 100 plus 10 for every second left. Running out of time scores 10 for each word placed.','Verses get longer each round. Every team gets three turns, and the team with the most points wins.'],
  ['Who starts: Team 1 goes first, then the teams take turns in order. Each team chooses one speaker, and the team may talk it over.','A verse appears with its reference. Some are the exact King James wording. Others have been quietly twisted: a word changed, two words swapped, or a phrase left out.','Your team has 40 seconds. The speaker says Exact or Twisted, and the host presses that button.','A right call on an exact verse scores 200.','A right call on a twisted verse scores 100, and then the team taps the word that was changed for 200 more.','A wrong call or running out of time scores nothing.','Right calls in a row build a streak: each one after the first adds 50 more, up to 200.','The game then shows the true King James wording, so the host does not need to know it.','Every team gets five verses, and they get harder. The team with the most points wins.']
 ];
@@ -821,21 +821,21 @@ function start(d){
  show(fromHash()||S.view||'hub');
 }
 </script>
-<script src="games/qrcode.js?v=1798201024"></script>
-<script src="games/riddles.js?v=1798201024"></script>
-<script src="games/art.js?v=1798201024"></script>
-<script src="games/journey.js?v=1798201024"></script>
-<script src="games/jericho.js?v=1798201024"></script>
-<script src="games/scene.js?v=1798201024"></script>
-<script src="games/whoami.js?v=1798201024"></script>
-<script src="games/goliath.js?v=1798201024"></script>
-<script src="games/emoji.js?v=1798201024"></script>
-<script src="games/lions.js?v=1798201024"></script>
-<script src="games/memory.js?v=1798201024"></script>
-<script src="games/charades.js?v=1798201024"></script>
-<script src="games/babel.js?v=1798201024"></script>
-<script src="games/verse.js?v=1798201024"></script>
-<script src="games/truth.js?v=1798201024"></script>
+<script src="games/qrcode.js?v=1798201244"></script>
+<script src="games/riddles.js?v=1798201244"></script>
+<script src="games/art.js?v=1798201244"></script>
+<script src="games/journey.js?v=1798201244"></script>
+<script src="games/jericho.js?v=1798201244"></script>
+<script src="games/scene.js?v=1798201244"></script>
+<script src="games/whoami.js?v=1798201244"></script>
+<script src="games/goliath.js?v=1798201244"></script>
+<script src="games/emoji.js?v=1798201244"></script>
+<script src="games/lions.js?v=1798201244"></script>
+<script src="games/memory.js?v=1798201244"></script>
+<script src="games/charades.js?v=1798201244"></script>
+<script src="games/babel.js?v=1798201244"></script>
+<script src="games/verse.js?v=1798201244"></script>
+<script src="games/truth.js?v=1798201244"></script>
 <script>
 window.claude?.hot?.snapshot?.(()=>S);
 const PM=/^#buzzer(?:-([1-4]))?$/.exec(location.hash)||(/^[1-4]$/.test(QS.get('team')||'')?[0,QS.get('team')]:QS.has('buzzer')?[0,0]:null);
