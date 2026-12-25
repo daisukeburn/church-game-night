@@ -34,7 +34,7 @@ REG[9]={mount(root,G){
  const q=s=>root.querySelector(s),B=a=>q(`[data-a=${a}]`);
  function draw(){
   q('.note').innerHTML=`${G.who(t)} sends up an actor. ${secs()} seconds this round. Turn ${Math.min(turns+1,G.n*3)} of ${G.n*3}.`;
-  q('h3').textContent=phase==='spin'?'Spin for a category':CATS[cat][0];
+  q('h3').textContent=phase==='spin'?'Spin for a category':phase==='spinning'?'Spinning\u2026':CATS[cat][0];
   if(phase!=='peek')q('.secret').textContent=phase==='spin'||phase==='spinning'?'':phase==='act'?'Act it out. No words!':secret;
   B('spin').hidden=phase!=='spin';B('peek').hidden=B('start').hidden=phase!=='peek';
   B('got').hidden=B('miss').hidden=phase!=='act';q('.time').hidden=phase!=='act';q('.time').textContent=left;
