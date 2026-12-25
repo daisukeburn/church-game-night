@@ -140,6 +140,7 @@ emoji:()=>R(0,0,320,200,'#ffe39a')+[[46,'#fff'],[128,'#fff'],[210,'#fff']].map(b
  T(60,196,.74,person({arms:'up',robe:'#22b86b',hair:'#2a1c10',skin:SK[1]}))+T(160,196,.74,person({arms:'pray',robe:'#ff5a5f'}))+T(260,196,.74,person({arms:'up',robe:'#2f9bff',beard:true})),
 who:()=>R(0,0,320,200,'#d9c7ff')+C(98,78,44,'#4a3a8a')+P('M40 200Q44 126 98 126Q152 126 156 200Z','#4a3a8a')+txt(80,98,60,'?','#ffcf33')+
  [[178,30,'#ff5a5f'],[178,84,'#ff9f1c'],[178,138,'#22b86b']].map((c,i)=>R(c[0],c[1],124,42,'#fff',S+' rx="12"')+R(c[0]+8,c[1]+8,30,26,c[2],S+' rx="8"')+`<path d="M${c[0]+48} ${c[1]+15}L${c[0]+112} ${c[1]+15}M${c[0]+48} ${c[1]+28}L${c[0]+94} ${c[1]+28}" stroke="${K}" stroke-width="3.5" stroke-linecap="round" opacity="${1-i*.3}"/>`).join(''),
+truth:()=>R(0,0,320,200,'#ffe3ec')+R(40,34,240,104,'#fff9ea',S+' rx="14"')+`<path d="M62 62L258 62M62 84L150 84M196 84L258 84M62 106L230 106" stroke="${K}" stroke-width="5" stroke-linecap="round" opacity=".4"/>`+R(154,73,38,22,'#ffd9de',S+' rx="6"')+`<path d="M158 84L188 84" stroke="#e8384f" stroke-width="5" stroke-linecap="round"/>`+`<circle cx="92" cy="164" r="26" fill="#c5f5d6" ${S}/><path d="M79 164L89 175L106 153" fill="none" stroke="#22b86b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="228" cy="164" r="26" fill="#ffd9de" ${S}/><path d="M216 152L240 176M240 152L216 176" stroke="#e8384f" stroke-width="8" stroke-linecap="round"/>`,
 verse:()=>R(0,0,320,200,'#c9f0ff')+P('M160 180L44 166L44 70L160 86Z','#fff')+P('M160 180L276 166L276 70L160 86Z','#fff')+`<path d="M160 86L160 180" ${S}/><path d="M60 96L144 108M60 114L144 126M60 132L120 141M176 108L260 96M176 126L260 114" stroke="${K}" stroke-width="3" stroke-linecap="round" opacity=".35"/>`+
  [[30,18,70,'#ffcf33',-8],[112,10,54,'#ff5a5f',5],[178,20,84,'#22b86b',-4],[236,52,60,'#8b5cf6',9],[20,58,48,'#ff9f1c',6]].map(w=>`<g transform="rotate(${w[4]} ${w[0]+w[2]/2} ${w[1]+13})">${R(w[0],w[1],w[2],26,w[3],S+' rx="9"')}<path d="M${w[0]+10} ${w[1]+13}L${w[0]+w[2]-10} ${w[1]+13}" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`).join('')+
  R(180,136,72,24,'#ffcf33',S+' rx="9"')+`<path d="M190 148L242 148" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`+T(292,198,.6,person({arms:'up',robe:'#ff5a5f'})),
@@ -163,7 +164,7 @@ eden:()=>R(0,0,320,200,'#bfe9a8')+sun(280,34,16)+R(0,150,320,50,'#6cc04a')+T(84,
 };
 const X='xmlns="http://www.w3.org/2000/svg"';
 window.DRAW={
- cards:['quiz','journey','jericho','tiles','who','goliath','emoji','lions','ark','charades','babel','verse'],
+ cards:['quiz','journey','jericho','tiles','who','goliath','emoji','lions','ark','charades','babel','verse','truth'],
  pic:k=>`<svg ${X} viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" style="display:block">${PIC[k]()}</svg>`,
  animal:(k,size='100%')=>`<svg ${X} viewBox="-50 -50 100 100" width="${size}" height="${size}" style="display:block">${AN[k]()}</svg>`,
  fish:(c='#ff9f1c')=>`<svg ${X} viewBox="-32 -32 78 52" width="100%" style="display:block">${fish(c)}</svg>`,
