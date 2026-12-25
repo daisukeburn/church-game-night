@@ -64,7 +64,10 @@ main{flex:1;overflow:auto;padding:20px}
 #setup select{width:6em}
 #setup input{border-left:12px solid var(--c)}
 #setup #buzzMode{width:10em}
-#setup #firstTeam{width:11em}
+#rulesStart{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 4px}
+#rulesStart b{font:400 clamp(20px,2vw,28px) var(--display);width:100%}
+#rulesStart button[data-first]{font:400 clamp(18px,1.8vw,26px) var(--display);padding:.45em 1em;background:var(--c,#fff);color:var(--ink)}
+#rulesStart button[style]{color:#fff}
 .nobuzz #buzzPanel,.nobuzz #setup label[for=buzzMode]{display:none!important}
 .team button.give{width:auto;height:auto;border-radius:99px;padding:2px 9px;font:900 12px var(--body);text-transform:uppercase;letter-spacing:.04em;background:#fff;white-space:nowrap}
 #buzzPanel{background:#fff;border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);border-radius:20px;padding:12px 16px;margin:-8px 0 24px}
@@ -114,9 +117,6 @@ body.phone header,body.phone main{display:none}
       <select id="teamCount"><option>2</option><option>3</option><option>4</option></select>
     </label>
     <span id="names" style="display:contents"></span>
-    <label for="firstTeam">Starts first
-      <select id="firstTeam"></select>
-    </label>
     <label for="buzzMode">Who answers
       <select id="buzzMode"><option value="0">Teams take turns</option><option value="1">First to buzz in</option></select>
     </label>
@@ -239,7 +239,7 @@ canvas.play{width:100%;max-width:max(700px,calc((100vh - 240px)*1.78));border-ra
 
 <section id="phone" hidden></section>
 <div id="end" hidden><div id="endCard" role="dialog" aria-modal="true" aria-labelledby="endHead"><small id="endSub"></small><h3 id="endHead"></h3><div id="endRows"></div><div class="gbar" id="endBtns"></div></div></div>
-<div id="rules" hidden><div id="rulesCard" role="dialog" aria-modal="true" aria-labelledby="rulesTitle"><div id="rulesPic"></div><div><h3 id="rulesTitle"></h3><ol id="rulesList"></ol><button type="button" class="gold" data-rulesok>Let’s play</button></div></div></div>
+<div id="rules" hidden><div id="rulesCard" role="dialog" aria-modal="true" aria-labelledby="rulesTitle"><div id="rulesPic"></div><div><h3 id="rulesTitle"></h3><ol id="rulesList"></ol><div id="rulesStart"></div><button type="button" class="gold" data-rulesok>Let’s play</button></div></div></div>
 <div id="fx" aria-hidden="true"></div>
 <div id="overlay" hidden>
   <div id="card" role="dialog" aria-modal="true" aria-labelledby="qText">
@@ -283,7 +283,12 @@ const RULES=[
  ['Who starts: Team 1 drops the first block, then the teams take turns in order. Send a different member every turn.','There are no questions here, only timing. The team may call out when to drop.','A block slides from side to side. Press Drop the block when it is over the tower.','Every block that stays on scores 50.','Blocks get narrower and faster as the tower grows.','If the middle of your block lands past the edge of the block below, the tower falls, every other team gets 200, and the game ends.'],
  ['Who starts: Team 1 builds first, then the teams take turns in order. Send a different member to the screen every turn.','On your team\u2019s turn, the words of a Bible verse appear in a shuffled pile. The team may call out the next word.','The member taps the words in the right order to build the verse. The clock is running.','A wrong word costs 3 seconds.','Finishing scores 100 plus 10 for every second left. Running out of time scores 10 for each word placed.','Verses get longer each round. Every team gets three turns, and the team with the most points wins.']
 ];
-function showRules(i){$('rulesTitle').textContent='How to play '+GAMES[i][0];$('rulesPic').innerHTML=window.DRAW?DRAW.pic(DRAW.cards[i]):'';$('rulesList').innerHTML=RULES[i].filter(r=>BUZZERS||!/buzz/i.test(r)).map(r=>S.first==='r'?r.replace(/^Who starts: Team 1 /,'Who starts: the game picks a team at random. That team '):r.replace(/^Who starts: Team 1 /,'Who starts: '+S.teams[(+S.first||0)%S.n].name+' ')).concat(i===7?[]:['The host can change whose turn it is at any time: press Give turn beside a team\u2019s name at the top of the screen.']).map(r=>`<li>${esc(r)}</li>`).join('');$('rules').hidden=false}
+/* pick is true when the card opens with the game: the host then chooses which team starts. Opened later from How to play, it only shows the rules. */
+let FIRST=0;
+function showRules(i,pick){$('rulesTitle').textContent='How to play '+GAMES[i][0];$('rulesPic').innerHTML=window.DRAW?DRAW.pic(DRAW.cards[i]):'';
+ $('rulesList').innerHTML=RULES[i].filter(r=>BUZZERS||!/buzz/i.test(r)).map(r=>r.replace(/^Who starts: Team 1 /,'Who starts: the host picks the team. That team ')).concat(i===7?[]:['The host can change whose turn it is at any time: press Give turn beside a team\u2019s name at the top of the screen.']).map(r=>`<li>${esc(r)}</li>`).join('');
+ const ask=pick&&i!==7;$('rulesStart').innerHTML=ask?'<b>Which team starts?</b>'+S.teams.slice(0,S.n).map((t,k)=>`<button type="button" data-first="${k}" style="--c:var(--t${k})">${esc(t.name)}</button>`).join('')+'<button type="button" data-first="r">Pick at random</button>':'';
+ document.querySelector('[data-rulesok]').hidden=ask;$('rules').hidden=false}
 const GLASS=['#ff5a5f','#2f9bff','#ff9f1c','#22b86b','#8b5cf6'];
 const CARD=['#ff5a5f','#ff9f1c','#e8a04a','#8b5cf6','#22b86b','#2f9bff','#10b3a3','#f2542d','#7a5cff','#ec4899','#f59e0b','#0ea5e9'];
 /* Generated artwork is listed here once it is added: ART.cards[i] is the menu picture for game i+1. */
@@ -607,7 +612,7 @@ function drawScores(){
  prev=S.teams.map(t=>t.score);
 }
 function drawHub(){
- $('teamCount').value=S.n;$('firstTeam').innerHTML=S.teams.slice(0,S.n).map((t,i)=>`<option value="${i}">${esc(t.name)}</option>`).join('')+'<option value="r">Random each game</option>';$('firstTeam').value=S.first==='r'||+S.first<S.n?String(S.first||0):'0';$('buzzMode').value=S.buzz?1:0;drawBuzz();
+ $('teamCount').value=S.n;$('buzzMode').value=S.buzz?1:0;drawBuzz();
  $('names').innerHTML=S.teams.slice(0,S.n).map((t,i)=>`<label for="name${i}">Team ${i+1} name<input id="name${i}" data-name="${i}" maxlength="18" value="${esc(t.name)}" style="--c:var(--t${i})"></label>`).join('');
  let num=0;$('games').innerHTML=GAMES.map((g,i)=>{if(ARCHIVED.includes(i))return '';const no=++num;return `<li><button type="button" class="game" style="--k:${CARD[i]};--d:${no*45}ms" ${REG[i]?`data-go="${i?i:'quiz'}"`:'disabled'}>
   <span class="art">${ART.cards[i]?`<span class="badge">${no}</span><img src="${ART.cards[i]}" alt="">`:window.DRAW?`<span class="badge">${no}</span>${DRAW.pic(DRAW.cards[i])}`:`<span class="num">${no}</span>`}</span>
@@ -628,11 +633,11 @@ function show(v){
  if(cur){try{cur.unmount&&cur.unmount()}catch(e){}cur=null;$('stageRoot').onclick=null;$('stageRoot').innerHTML=''}
  const g=/^\d+$/.test(v)&&+v>0&&REG[+v]?+v:null;
  if(g===null&&v!=='quiz')v='hub';
- G.first=S.first==='r'?Math.floor(Math.random()*S.n):(+S.first||0)%S.n;G.setTurn=null;G.hi=-1;G.heat=0;G.tally=[0,0,0,0];G.credited=false;$('end').hidden=true;S.view=v;$('hub').hidden=v!=='hub';$('quiz').hidden=v!=='quiz';$('stage').hidden=g===null;
+ G.first=FIRST%S.n;G.setTurn=null;G.hi=-1;G.heat=0;G.tally=[0,0,0,0];G.credited=false;$('end').hidden=true;S.view=v;$('hub').hidden=v!=='hub';$('quiz').hidden=v!=='quiz';$('stage').hidden=g===null;
  if(v==='hub')drawHub();else if(v==='quiz'){drawBoard();$('board').hidden=!!F;$('final').hidden=!F}
  else{$('stageTitle').textContent=GAMES[g][0];cur=REG[g];try{cur.mount($('stageRoot'),G)}catch(e){$('stageRoot').textContent='This game could not start. Go back to All games and try again.'}}
  drawScores();save();
- $('rules').hidden=true;if(v!=='hub'&&v!==was)showRules(g===null?0:g);
+ $('rules').hidden=true;if(v!=='hub'&&v!==was)showRules(g===null?0:g,true);
  const h=g===null?v:'game-'+(g+1);
  try{if(location.hash!=='#'+h)location.hash=h}catch(e){}
 }
@@ -707,7 +712,7 @@ function finalStep(){
 }
 /* Reset the game on screen: take back the points and the star it gave, then start it again from the beginning. */
 function resetGame(){S.teams.forEach((t,i)=>{t.score-=G.tally[i]||0});if(G.credited&&G.starred)G.starred.forEach(i=>{S.wins[i]=Math.max(0,S.wins[i]-1)});G.starred=null;P=null;A=null;$('overlay').hidden=true;show(S.view)}
-function newGame(){S.used=Array(25).fill(false);S.turn=S.first==='r'?Math.floor(Math.random()*S.n):(+S.first||0)%S.n;S.qp=[0,0,0,0];F=null;show('quiz')}
+function newGame(){S.used=Array(25).fill(false);S.turn=FIRST%S.n;S.qp=[0,0,0,0];F=null;show('quiz')}
 
 /* ---- events ---- */
 document.addEventListener('click',e=>{
@@ -726,6 +731,10 @@ document.addEventListener('click',e=>{
  else if(t.id==='finale')finale()
  else if('rules' in d)showRules(S.view==='quiz'?0:+S.view)
  else if('rulesok' in d)$('rules').hidden=true
+ /* the host chose the team that starts: the game begins again from the top with that team */
+ else if(d.first!==undefined){FIRST=d.first==='r'?Math.floor(Math.random()*S.n):+d.first;
+  if(S.view==='quiz'){if(!F){S.turn=FIRST;drawBoard();drawScores();save()}}else show(S.view);
+  $('rules').hidden=true;beep(660,.15)}
  else if(d.pteam!==undefined){pteam=+d.pteam;drawPhone();if(room&&pteam>=0)room.presence({team:pteam,n:pn}).catch(()=>{})}
  else if(d.aopt!==undefined){if(A&&!A.done){A.pick=+d.aopt;A.ok=A.pick===A.q[2];A.done=true;$('clock').className='';(A.ok?good:bad)();drawA()}}
  else if('areveal' in d){$('clock').className='';if(A.kind!=='mc')A.rev=true;else A.done=true;drawA()}
@@ -752,7 +761,6 @@ $('clock').addEventListener('animationend',()=>{if((Q&&!Q.done)||(A&&!A.done))ba
 document.addEventListener('input',e=>{
  const t=e.target;
  if(t.dataset.name!==undefined){S.teams[+t.dataset.name].name=t.value.trim()||('Team '+(+t.dataset.name+1));drawScores();save();hostPresence()}
- else if(t.id==='firstTeam'){S.first=t.value==='r'?'r':+t.value;save()}
  else if(t.id==='teamCount'){S.n=+t.value;S.turn=S.turn%S.n;drawHub();drawScores();save();hostPresence()}
  else if(t.id==='buzzMode'){S.buzz=+t.value;save()}
 });
