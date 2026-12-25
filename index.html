@@ -444,7 +444,8 @@ function scramble(w){let s=w;for(let k=0;k<20&&s===w;k++)s=G.shuffle(w.split('')
 function fresh(){return{wins:[0,0,0,0],qp:[0,0,0,0],buzz:0,n:2,teams:['Team 1','Team 2','Team 3','Team 4'].map(name=>({name,score:0})),used:Array(25).fill(false),turn:0,view:'hub'}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function beep(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-const good=()=>{beep(660,.15);setTimeout(()=>beep(990,.3),130);party()},bad=()=>{beep(170,.45);shake()};
+const wash=k=>{const f=$('flash');if(!f)return;f.className='';void f.offsetWidth;f.className=k};
+const good=()=>{beep(660,.15);setTimeout(()=>beep(990,.3),130);party(70);wash('ok')},bad=()=>{beep(170,.45);shake();wash('no')};
 /* ---- buzzers: a phone in the page's live room, or a key on this computer ---- */
 const KEYS=['a','l','f','j'];
 /* Two ways to reach phones. Inside Claude the page uses the platform's live room, which needs a signed-in viewer.
@@ -565,7 +566,9 @@ const G={hi:-1,heat:0,tally:[0,0,0,0],esc,beep,good,bad,
  color:i=>`var(--t${i})`,
  who:i=>`<i class="who" style="--c:var(--t${i})">${esc(S.teams[i].name)}</i>`,
  add(i,p){S.teams[i].score+=p;G.tally[i]+=p;drawScores();save()},
- turn(i){G.hi=i;drawScores()},
+ turn(i){const was=G.hi;G.hi=i;drawScores();
+  /* announce a change of turn, but not while a pop-up card is open */
+  if(i>=0&&i!==was&&S.view!=='hub'&&$('rules').hidden&&$('end').hidden){const t=$('turnToast');if(t){t.textContent=S.teams[i].name+'\u2019s turn';t.style.setProperty('--c',`var(--t${i})`);t.classList.remove('show');void t.offsetWidth;t.classList.add('show')}}},
  shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},
  nextQ(l=1){const d=deck[l];if(!d.length)d.push(...G.shuffle(TIER[l].map((_,i)=>i)));return TIER[l][d.pop()]},
  css(id,t){if(!$(id)){const s=document.createElement('style');s.id=id;s.textContent=t;document.head.append(s)}},
@@ -821,21 +824,109 @@ function start(d){
  show(fromHash()||S.view||'hub');
 }
 </script>
-<script src="games/qrcode.js?v=1798201644"></script>
-<script src="games/riddles.js?v=1798201644"></script>
-<script src="games/art.js?v=1798201644"></script>
-<script src="games/journey.js?v=1798201644"></script>
-<script src="games/jericho.js?v=1798201644"></script>
-<script src="games/scene.js?v=1798201644"></script>
-<script src="games/whoami.js?v=1798201644"></script>
-<script src="games/goliath.js?v=1798201644"></script>
-<script src="games/emoji.js?v=1798201644"></script>
-<script src="games/lions.js?v=1798201644"></script>
-<script src="games/memory.js?v=1798201644"></script>
-<script src="games/charades.js?v=1798201644"></script>
-<script src="games/babel.js?v=1798201644"></script>
-<script src="games/verse.js?v=1798201644"></script>
-<script src="games/truth.js?v=1798201644"></script>
+<style id="polish">
+/* ===== Final polish: a living sky, a deep header, glossy buttons, lively cards and bigger type for full screen ===== */
+:root{--sky1:#3fa9f5;--sky2:#8fd3ff;--sky3:#d9f4ff;--grass:#bfe89a;--navy:#17224a;--navy2:#2a3d8f}
+body{background:linear-gradient(var(--sky1) 0,var(--sky2) 34%,var(--sky3) 68%,#e9f9d8 86%,var(--grass) 100%) fixed;position:relative;overflow-x:hidden}
+/* sun glow and rolling hills, fixed behind everything */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
+ radial-gradient(38vmin 38vmin at 88% 14%,rgba(255,244,190,.95) 0,rgba(255,226,130,.55) 28%,rgba(255,226,130,0) 62%),
+ radial-gradient(120vw 26vh at 18% 108%,#9ed977 0 60%,transparent 61%),
+ radial-gradient(110vw 22vh at 82% 110%,#86cc63 0 60%,transparent 61%)}
+/* two layers of clouds drifting at different speeds */
+body::after{content:"";position:fixed;left:-20vw;right:-20vw;top:0;height:46vh;z-index:0;pointer-events:none;opacity:.9;background:
+ radial-gradient(7vw 3vw at 8% 30%,#fff 98%,transparent),radial-gradient(5vw 2.4vw at 12% 24%,#fff 98%,transparent),radial-gradient(4.4vw 2vw at 4.5% 34%,#fff 98%,transparent),
+ radial-gradient(8vw 3.2vw at 46% 52%,#fff 98%,transparent),radial-gradient(5.6vw 2.6vw at 51% 45%,#fff 98%,transparent),radial-gradient(4.6vw 2vw at 41% 56%,#fff 98%,transparent),
+ radial-gradient(6vw 2.6vw at 78% 26%,rgba(255,255,255,.85) 98%,transparent),radial-gradient(4.2vw 2vw at 82% 20%,rgba(255,255,255,.85) 98%,transparent),
+ radial-gradient(5vw 2.2vw at 26% 78%,rgba(255,255,255,.7) 98%,transparent),radial-gradient(6.4vw 2.6vw at 66% 84%,rgba(255,255,255,.7) 98%,transparent);
+ animation:drift 90s linear infinite alternate}
+@keyframes drift{from{transform:translateX(-6vw)}to{transform:translateX(8vw)}}
+header,main,#phone{position:relative;z-index:1}
+/* header: deep navy bar with a gold underline */
+header{background:linear-gradient(100deg,var(--navy),var(--navy2) 60%,#3b53b8);border-bottom:5px solid var(--gold);box-shadow:0 6px 0 rgba(23,34,74,.25);padding:12px 24px;color:#fff}
+header h1{color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);font-size:clamp(24px,2.8vw,42px)}
+header h1 span{background:none;color:var(--gold)}
+header h1 small{color:#9fd8ff;letter-spacing:.16em}
+#fullBtn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.7);box-shadow:0 4px 0 rgba(0,0,0,.3);backdrop-filter:blur(4px)}
+#fullBtn:hover{background:rgba(255,255,255,.26)}
+.team{background:#fff;color:var(--ink);border-color:#fff;box-shadow:0 5px 0 var(--c),0 0 0 3px var(--c) inset;padding:6px 12px 6px 14px;border-radius:18px}
+.team b{font:400 clamp(17px,1.5vw,24px) var(--display);letter-spacing:.01em}
+.team .pts{font-size:clamp(28px,2.4vw,40px)}
+.team.turn{background:var(--c);color:#fff;border-color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 0 4px var(--gold),0 0 26px 6px color-mix(in srgb,var(--c) 70%,transparent);animation:turnglow 1.6s ease-in-out infinite}
+@keyframes turnglow{50%{box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 0 4px var(--gold),0 0 40px 14px color-mix(in srgb,var(--c) 80%,transparent)}}
+.team .won{box-shadow:0 2px 0 var(--ink)}
+/* buttons: a soft gloss, a springy press */
+button{background-image:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,0) 52%);transition:transform .12s cubic-bezier(.2,1.6,.4,1),box-shadow .12s,filter .12s}
+.gold{background:linear-gradient(#ffe169,#ffc21f);border-color:var(--ink)}
+.gold:hover:not(:disabled){filter:brightness(1.06)}
+button:disabled{opacity:.55;cursor:default}
+/* page titles */
+.bar h2{font-size:clamp(32px,4vw,60px);color:#fff;-webkit-text-stroke:0;text-shadow:0 3px 0 var(--navy),0 6px 0 rgba(23,34,74,.35),0 0 24px rgba(255,255,255,.5);letter-spacing:.02em;animation:titlein .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes titlein{from{transform:translateY(-14px) scale(.94);opacity:0}}
+main{padding:22px clamp(16px,2.4vw,44px) 28px}
+main>section:not([hidden])>*{animation:viewin .45s cubic-bezier(.2,1.2,.4,1) backwards}
+main>section:not([hidden])>*:nth-child(2){animation-delay:.06s}
+main>section:not([hidden])>*:nth-child(3){animation-delay:.12s}
+@keyframes viewin{from{transform:translateY(18px);opacity:0}}
+/* the settings strip */
+#setup{background:rgba(255,255,255,.86);backdrop-filter:blur(8px);border-color:var(--navy);box-shadow:0 7px 0 var(--navy);border-radius:22px}
+/* game cards */
+#games{gap:clamp(18px,1.8vw,30px)}
+.game{background:#fff;border-radius:26px;box-shadow:0 8px 0 var(--navy),0 18px 30px rgba(23,34,74,.18);position:relative;isolation:isolate}
+.game::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%);transform:translateX(-120%);transition:transform .7s}
+.game:hover:not(:disabled)::after{transform:translateX(120%)}
+.game:hover:not(:disabled){transform:translateY(-8px) rotate(-1deg) scale(1.02);box-shadow:0 14px 0 var(--navy),0 28px 40px rgba(23,34,74,.25)}
+.game .art{border-bottom:5px solid var(--navy)}
+.game .badge{background:var(--gold);box-shadow:0 3px 0 var(--ink);font-size:20px;min-width:40px;height:40px}
+.game .txt{padding:14px 18px 6px}
+.game .gt{font-size:clamp(22px,1.9vw,34px)}
+.game .gp{font-size:clamp(15px,1.15vw,21px)}
+.game .chip{margin:8px 18px 16px;background:linear-gradient(#ffe169,#ffc21f);box-shadow:0 3px 0 var(--ink);padding:5px 22px;font-size:clamp(14px,1vw,18px)}
+.game:hover:not(:disabled) .chip{animation:chipbob .5s ease-in-out infinite alternate}
+@keyframes chipbob{to{transform:translateY(-3px) scale(1.06)}}
+/* the bar above each game */
+.gbar .note,.note{box-shadow:0 4px 0 var(--navy)}
+/* pop-up cards: blurred backdrop and a gold frame line */
+#overlay,#rules,#end{background:rgba(18,26,60,.62);backdrop-filter:blur(7px)}
+#card,#rulesCard,#endCard{box-shadow:0 12px 0 var(--navy),0 0 0 6px rgba(255,207,51,.9),0 30px 60px rgba(0,0,0,.35)}
+#endCard{background:linear-gradient(#fff,#fff8dc)}
+/* confetti: mixed shapes */
+#fx{z-index:20}
+#fx i:nth-child(3n){border-radius:50%;width:14px;height:14px}
+#fx i:nth-child(4n){width:8px;height:24px}
+#fx i:nth-child(5n){width:18px;height:10px;border-radius:2px}
+/* a quick wash of colour for right and wrong */
+#flash{position:fixed;inset:0;z-index:19;pointer-events:none;opacity:0}
+#flash.ok{animation:flash .55s ease-out;background:radial-gradient(circle at 50% 45%,rgba(255,225,105,.75),rgba(34,184,107,.35) 55%,transparent 80%)}
+#flash.no{animation:flash .45s ease-out;background:radial-gradient(circle at 50% 45%,rgba(232,56,79,.5),transparent 75%)}
+@keyframes flash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+/* whose turn it is, announced as it changes */
+#turnToast{position:fixed;left:50%;bottom:5vh;z-index:18;pointer-events:none;visibility:hidden;transform:translate(-50%,160%);font:400 clamp(24px,3vw,52px) var(--display);color:#fff;background:var(--c,#17224a);border:5px solid #fff;border-radius:99px;padding:.25em 1.2em;box-shadow:0 8px 0 rgba(23,34,74,.5),0 0 0 4px var(--navy);white-space:nowrap;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+#turnToast.show{visibility:visible;animation:toast 1.5s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes toast{0%{transform:translate(-50%,160%);opacity:1}18%,78%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,160%);opacity:0}}
+/* big screens and full screen: everything a size up */
+@media (min-width:1500px){header{padding:14px 34px}.team{gap:12px;padding:8px 14px 8px 18px}.team button{width:34px;height:34px;font-size:20px}.team button.give{font-size:14px;padding:3px 12px}#fullBtn{font-size:17px}.bar{margin-bottom:22px;gap:16px}}
+@media (min-width:1500px) and (min-height:900px){main #games{grid-template-columns:repeat(5,1fr)}}
+@media (min-width:2300px){.team button{width:44px;height:44px;font-size:26px}}
+:fullscreen header{padding-top:16px;padding-bottom:16px}
+@media (prefers-reduced-motion:reduce){body::after{animation:none}#turnToast,#flash{display:none}}
+</style>
+<div id="flash" aria-hidden="true"></div><div id="turnToast" aria-hidden="true"></div>
+<script src="games/qrcode.js?v=1798202035"></script>
+<script src="games/riddles.js?v=1798202035"></script>
+<script src="games/art.js?v=1798202035"></script>
+<script src="games/journey.js?v=1798202035"></script>
+<script src="games/jericho.js?v=1798202035"></script>
+<script src="games/scene.js?v=1798202035"></script>
+<script src="games/whoami.js?v=1798202035"></script>
+<script src="games/goliath.js?v=1798202035"></script>
+<script src="games/emoji.js?v=1798202035"></script>
+<script src="games/lions.js?v=1798202035"></script>
+<script src="games/memory.js?v=1798202035"></script>
+<script src="games/charades.js?v=1798202035"></script>
+<script src="games/babel.js?v=1798202035"></script>
+<script src="games/verse.js?v=1798202035"></script>
+<script src="games/truth.js?v=1798202035"></script>
 <script>
 window.claude?.hot?.snapshot?.(()=>S);
 const PM=/^#buzzer(?:-([1-4]))?$/.exec(location.hash)||(/^[1-4]$/.test(QS.get('team')||'')?[0,QS.get('team')]:QS.has('buzzer')?[0,0]:null);
