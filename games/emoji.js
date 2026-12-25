@@ -6,6 +6,10 @@ REG[6]={mount(root,G){
 .er .eg{font-weight:800;color:var(--mute)}
 .er .ans{font:400 clamp(28px,4.4vw,60px)/1.1 var(--display);color:var(--ok);animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
 .er .ans small{display:block;font:800 18px var(--body);color:var(--mute);margin-top:6px}
+.er .why{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px;font:800 clamp(16px,1.6vw,24px)/1.2 var(--body);color:var(--ink)}
+.er .why b{width:100%;font:900 13px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.er .why span{display:flex;align-items:center;gap:8px;border:3px solid var(--ink);border-radius:14px;padding:.25em .7em;background:var(--soft);text-align:left}
+.er .why i{font-style:normal;font-size:1.7em;line-height:1}
 .er .bar{width:min(100%,720px);height:18px;border:3px solid var(--ink);border-radius:9px;background:var(--soft);overflow:hidden}
 .er .bar i{display:block;height:100%;background:var(--gold);transition:width .25s linear}
 .er .pts{font:400 clamp(24px,3vw,40px) var(--display)}`);
@@ -24,7 +28,7 @@ REG[6]={mount(root,G){
   q('.em').textContent=cur?cur[0]:'🧔 ✋ 🌊';
   q('.eg').textContent=cur?(hint&&open?`Hint: look in ${cur[2].replace(/\s[\d:\u2013;,\s]+$/,'')}`:G.testament(cur[2])+'. Name the story.'):'Example: Moses stretches out his hand and the Red sea is divided';
   q('.pts').hidden=q('.bar').hidden=!open;
-  const a=q('.ans');a.hidden=phase!=='shown'&&!ansUp;if(!a.hidden)a.innerHTML=`${G.esc(cur[1])}<small>${G.esc(cur[2])}</small>`;
+  const a=q('.ans');a.hidden=phase!=='shown'&&!ansUp;if(!a.hidden){const em=cur[0].split(' ');a.innerHTML=`${G.esc(cur[1])}<small>${G.esc(cur[2])}</small>`+(cur[4]?`<div class="why"><b>Why these emoji</b>${cur[4].map((w,i)=>`<span><i>${em[i]||''}</i>${G.esc(w)}</span>`).join('')}</div>`:'')}
   q('.note').innerHTML=phase==='ready'?'Read the emoji and name the Bible story.':phase==='shown'?msg:ansUp?`Was ${G.who(who)} right? Worth ${pts()}.`:who>=0?`${G.who(who)} answers out loud${steal?' to steal for 100':''}. Then press Check the answer.`:'Buzz in as soon as you know it!';
   B('next').hidden=open;B('next').textContent=round>=TOTAL?'See the results':'Next riddle';B('hint').hidden=!open||hint||steal||ansUp;B('check').hidden=!open||who<0||ansUp;B('right').hidden=B('wrong').hidden=!open||who<0||!ansUp;B('show').hidden=!open||ansUp;q('.pts').hidden=q('.bar').hidden=!open||ansUp;
   G.turn(open&&who>=0?who:-1);tick();
