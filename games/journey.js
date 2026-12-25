@@ -1,4 +1,4 @@
-/* 2. Journey Board Race: answer right, roll the die, first team to the Promised Land wins. */
+/* 2. Journey Board Race: name it from the clue, roll the die, first team to the Promised Land wins. */
 REG[1]={mount(root,G){
  G.css('css-journey',`
 .jr{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
@@ -29,7 +29,7 @@ REG[1]={mount(root,G){
  let pos,t,over,log,busy=false,moved=-1,iv=0,to=0;
  /* walk the team's character one space at a time */
  function walk(target,cb){const stepf=()=>{if(pos[t]===target){cb();return}pos[t]+=pos[t]<target?1:-1;G.beep(380+pos[t]*9,.05);draw();to=setTimeout(stepf,340)};stepf()}
- root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="ask">Show the name</button><button type="button" data-a="reset">Start over</button></div><div class="jr"></div><div class="banner" hidden></div><div class="dicebox" hidden><div class="dice"></div><p></p></div>`;
+ root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="ask">Show the clue</button><button type="button" data-a="reset">Start over</button></div><div class="jr"></div><div class="banner" hidden></div><div class="dicebox" hidden><div class="dice"></div><p></p></div>`;
  const q=s=>root.querySelector(s);
  function draw(){
   let h='';
@@ -38,7 +38,7 @@ REG[1]={mount(root,G){
    h+=`<div class="${i===0?'st':i===N?'end':s?(s[1]>0?'up':'dn'):''}" style="grid-row:${4-r};grid-column:${c+1}"><b>${i===0?'':i}</b>${i===0?'Egypt':i===N?'The Promised Land':s?`${s[0]} (${s[1]>0?'+':''}${s[1]})`:''}<span class="tok">${pos.map((p,k)=>p===i?`<span class="${k===moved?'me':''}">${DRAW.runner(COL[k],{beard:k%2===0,hair:k>1?'#2a1c10':'#5a3a22'})}</span>`:'').join('')}</span></div>`;
   }
   q('.jr').innerHTML=h;
-  q('.note').innerHTML=over?'':busy?`${G.who(t)} rolls the die`:`${G.who(t)} is up. Unscramble the name to roll.`;
+  q('.note').innerHTML=over?'':busy?`${G.who(t)} rolls the die`:`${G.who(t)} is up. Name it from the clue to roll.`;
   q('.log').textContent=log;
   q('[data-a=ask]').hidden=over||busy;
   G.turn(over?-1:t);
@@ -53,12 +53,13 @@ REG[1]={mount(root,G){
  function reset(){clearInterval(iv);clearTimeout(to);q('.dicebox').hidden=true;pos=Array(G.n).fill(0);t=0;over=false;busy=false;moved=-1;log='';q('.banner').hidden=true;draw()}
  G.on(root,{reset,ask(){
   if(over||busy)return;
-  G.ask(t,ok=>{
+  G.ask(t,(ok,help)=>{
    const name=G.name(t);moved=-1;
    if(!ok){log=`${name} stays put.`;t=(t+1)%G.n;draw();return}
    busy=true;draw();
-   rollDie(roll=>{
-    log=`${name} moves ${roll}.`;moved=t;
+   rollDie(rolled=>{
+    const roll=help?Math.ceil(rolled/2):rolled;
+    log=help?`${name} rolled ${rolled} and used the letters, so moves ${roll}.`:`${name} moves ${roll}.`;moved=t;
     const done=()=>{
      if(pos[t]>=N){over=true;G.add(t,500);G.good();q('.banner').hidden=false;q('.banner').textContent=`${name} reached the Promised Land! +500`;G.finish(`${name} reached the Promised Land!`)}
      busy=false;moved=-1;if(!over)t=(t+1)%G.n;draw();
