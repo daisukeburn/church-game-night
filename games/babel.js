@@ -20,6 +20,10 @@ REG[10]={mount(root,G){
 .bo li b{font:400 clamp(16px,1.6vw,24px) var(--display);width:1.6em;text-align:right;color:var(--mute)}
 .bo li button{flex:1;text-align:left;font:800 clamp(16px,1.75vw,27px)/1.15 var(--body);padding:.34em .7em;background:var(--soft);box-shadow:0 3px 0 var(--ink);border-width:3px}
 .bo li button.sel{background:var(--gold);transform:translateX(8px)}
+.bo ol.live li button{cursor:grab;touch-action:none;user-select:none}
+.bo li button.lift{opacity:.25}
+.bo li button.over{background:var(--gold);box-shadow:0 3px 0 var(--ink),0 0 0 4px var(--hot)}
+.boghost{position:fixed;z-index:60;pointer-events:none;font:800 clamp(16px,1.75vw,27px)/1.15 var(--body);padding:.34em .7em;background:var(--gold);border:3px solid var(--ink);border-radius:14px;box-shadow:0 10px 0 rgba(29,42,77,.35);transform:rotate(-2deg);cursor:grabbing;max-width:40vw}
 .bo li button.ok{background:#c5f5d6}.bo li button.no{background:#ffd9de}
 .bo li small{display:block;font-weight:800;font-size:.72em;color:var(--ink);opacity:.75}
 .bo .calc{font:800 clamp(15px,1.5vw,22px)/1.35 var(--body);background:var(--soft);border:3px solid var(--ink);border-radius:14px;padding:.5em .8em}
@@ -56,8 +60,8 @@ REG[10]={mount(root,G){
   const L=q('.list');
   if(phase==='ready'){L.innerHTML=`<h3>${turn>=LIMIT?'All turns played':`${G.esc(G.name(t))}, get ready`}</h3><div class="sub">${turn>=LIMIT?'Press See the results.':'One member takes the mouse. The team calls out the order. Press Start when you are ready.'}</div><div class="big">${turn>=LIMIT?'\u2713':'?'}</div>`;return}
   const done=phase==='done',two=cur[2].length>6;
-  L.innerHTML=`<h3>${G.esc(cur[0])}</h3><div class="sub">${G.esc(cur[1])}${done?'. '+G.esc(cur[3]):'. Tap one card, then another, to swap them.'}</div>
-  <ol class="${two?'two':''}" style="${two?`grid-template-rows:repeat(${Math.ceil(cur[2].length/2)},auto)`:''}">${order.map((it,i)=>{const ok=done&&it===i;return `<li><b>${i+1}</b><button type="button" data-a="card" data-i="${i}" class="${done?(ok?'ok':'no'):i===sel?'sel':''}">${G.esc(cur[2][it])}${done&&!ok?`<small>Belongs at ${it+1}. Here: ${G.esc(cur[2][i])}</small>`:''}</button></li>`}).join('')}</ol>
+  L.innerHTML=`<h3>${G.esc(cur[0])}</h3><div class="sub">${G.esc(cur[1])}${done?'. '+G.esc(cur[3]):'. Drag each card to its place.'}</div>
+  <ol class="${two?'two':''}${done?'':' live'}" style="${two?`grid-template-rows:repeat(${Math.ceil(cur[2].length/2)},auto)`:''}">${order.map((it,i)=>{const ok=done&&it===i;return `<li><b>${i+1}</b><button type="button" data-a="card" data-i="${i}" class="${done?(ok?'ok':'no'):i===sel?'sel':''}">${G.esc(cur[2][it])}${done&&!ok?`<small>Belongs at ${it+1}. Here: ${G.esc(cur[2][i])}</small>`:''}</button></li>`}).join('')}</ol>
   ${done?`<div class="calc">In the right place: ${res.right} of ${res.total} \u00d7 ${PLACE} = <b>${res.place}</b><br>Tower bonus: ${res.blocks} blocks standing \u00d7 ${BLOCK} = ${res.blocks*BLOCK}, shared by ${res.right} of ${res.total} right = <b>${res.bonus}</b><br>Time: ${res.secs} seconds. Total for ${G.esc(G.name(res.team))}: <b>${res.place+res.bonus}</b></div>`:''}`;
  }
  function draw(){
@@ -89,13 +93,30 @@ REG[10]={mount(root,G){
     q('.log').textContent=`Turn ${turn+1} of ${LIMIT}. ${Math.floor(secs)} seconds`;if(secs>=par*2)finish()},250);
    G.beep(660,.15);draw()},
   card(b){
-   if(phase!=='go')return;const i=+b.dataset.i;
+   if(phase!=='go'||skipClick)return;const i=+b.dataset.i;
    if(sel<0){sel=i;G.beep(520,.05)}else if(sel===i)sel=-1;else{[order[sel],order[i]]=[order[i],order[sel]];sel=-1;G.beep(700,.06)}
    list()},
   done(){finish()},
   /* a longer game: one more turn for each team, while there are lists left */
   more(){LIMIT=Math.min(SETS.length,LIMIT+n);G.beep(660,.1);draw()}
  };
+/* Drag and drop: lift a card and drop it on a place. The card goes into that place and the cards between move along by one.
+    A plain tap still works: tap one card, then another, to swap them. */
+ let drag=null,skipClick=false;
+ const cardAt=(x,y)=>{const el=document.elementFromPoint(x,y),b=el&&el.closest?el.closest('.bo li button[data-a=card]'):null;return b?+b.dataset.i:-1};
+ const mark=i=>{root.querySelectorAll('.bo li button.over').forEach(b=>b.classList.remove('over'));if(i>=0&&drag&&i!==drag.from){const b=root.querySelector(`.bo li button[data-i="${i}"]`);if(b)b.classList.add('over')}};
+ const pd=e=>{if(phase!=='go'||e.button>0)return;const b=e.target.closest?e.target.closest('.bo li button[data-a=card]'):null;if(!b)return;drag={from:+b.dataset.i,x:e.clientX,y:e.clientY,on:false,ghost:null,to:-1,text:b.textContent}};
+ const pm=e=>{if(!drag)return;
+  if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.on=true;sel=-1;
+   const g=document.createElement('div');g.className='boghost';g.textContent=drag.text;document.body.appendChild(g);drag.ghost=g;
+   const src=root.querySelector(`.bo li button[data-i="${drag.from}"]`);if(src){src.classList.remove('sel');src.classList.add('lift')}}
+  drag.ghost.style.left=e.clientX+14+'px';drag.ghost.style.top=e.clientY-18+'px';drag.to=cardAt(e.clientX,e.clientY);mark(drag.to);e.preventDefault()};
+ const pu=e=>{if(!drag)return;const d=drag;drag=null;if(d.ghost)d.ghost.remove();if(!d.on)return;
+  skipClick=true;setTimeout(()=>{skipClick=false},0);
+  const to=cardAt(e.clientX,e.clientY);
+  if(phase==='go'&&to>=0&&to!==d.from){const it=order.splice(d.from,1)[0];order.splice(to,0,it);G.beep(700,.06)}
+  list()};
+ addEventListener('pointerdown',pd);addEventListener('pointermove',pm,{passive:false});addEventListener('pointerup',pu);addEventListener('pointercancel',pu);
  G.on(root,H);
  /* the space bar says "we are done" */
  const key=e=>{if(e.code==='Space'&&phase==='go'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||'')){e.preventDefault();finish()}};
@@ -103,5 +124,5 @@ REG[10]={mount(root,G){
  /* the host may hand the turn to any team */
  G.setTurn=i=>{if(phase==='go')return false;t=i;if(phase==='done'){phase='ready';cur=null;blocks=BLOCKS}draw()};
  draw();
- this.stop=()=>{clearInterval(iv);removeEventListener('keydown',key)};
+ this.stop=()=>{clearInterval(iv);removeEventListener('keydown',key);removeEventListener('pointerdown',pd);removeEventListener('pointermove',pm);removeEventListener('pointerup',pu);removeEventListener('pointercancel',pu);if(drag&&drag.ghost)drag.ghost.remove();drag=null};
 },unmount(){this.stop&&this.stop()}};
