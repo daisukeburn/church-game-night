@@ -302,7 +302,7 @@ const RULES=[
 /* pick is true when the card opens with the game: the host then chooses which team starts. Opened later from How to play, it only shows the rules. */
 let FIRST=0,jepT=0;
 function showRules(i,pick){clearTimeout(jepT);$('rulesList').hidden=false;$('rulesTitle').textContent='How to play '+GAMES[i][0];$('rulesPic').innerHTML=window.DRAW?DRAW.pic(DRAW.cards[i]):'';
- $('rulesList').innerHTML=RULES[i].filter(r=>BUZZERS||!/buzz/i.test(r)).map(r=>r.replace(/^Who starts: Team 1 /,'Who starts: the host picks the team. That team ')).concat(i===7?[]:['The host can change whose turn it is at any time: press Give turn beside a team\u2019s name at the top of the screen.']).map(r=>`<li>${esc(r)}</li>`).join('');
+ $('rulesList').innerHTML=RULES[i].filter(r=>BUZZERS||!/buzz/i.test(r)).map(r=>r.replace(/^Who starts: Team 1 /,'Who starts: the host picks the team. That team ')).concat([3,4,6,9,11,12].includes(i)?['Want a longer game? The host can press the + button at any time to add one more turn for each team.']:[]).concat(i===7?[]:['The host can change whose turn it is at any time: press Give turn beside a team\u2019s name at the top of the screen.']).map(r=>`<li>${esc(r)}</li>`).join('');
  const ask=pick&&i!==7;$('rulesStart').innerHTML=ask?'<b>Which team starts?</b>'+S.teams.slice(0,S.n).map((t,k)=>`<button type="button" data-first="${k}" style="--c:var(--t${k})">${esc(t.name)}</button>`).join('')+'<button type="button" data-jep>Jack en poy</button>':'';
  document.querySelector('[data-rulesok]').hidden=ask;$('rules').hidden=false}
 const GLASS=['#ff5a5f','#2f9bff','#ff9f1c','#22b86b','#8b5cf6'];
@@ -821,21 +821,21 @@ function start(d){
  show(fromHash()||S.view||'hub');
 }
 </script>
-<script src="games/qrcode.js?v=1798199863"></script>
-<script src="games/riddles.js?v=1798199863"></script>
-<script src="games/art.js?v=1798199863"></script>
-<script src="games/journey.js?v=1798199863"></script>
-<script src="games/jericho.js?v=1798199863"></script>
-<script src="games/scene.js?v=1798199863"></script>
-<script src="games/whoami.js?v=1798199863"></script>
-<script src="games/goliath.js?v=1798199863"></script>
-<script src="games/emoji.js?v=1798199863"></script>
-<script src="games/lions.js?v=1798199863"></script>
-<script src="games/memory.js?v=1798199863"></script>
-<script src="games/charades.js?v=1798199863"></script>
-<script src="games/babel.js?v=1798199863"></script>
-<script src="games/verse.js?v=1798199863"></script>
-<script src="games/truth.js?v=1798199863"></script>
+<script src="games/qrcode.js?v=1798200382"></script>
+<script src="games/riddles.js?v=1798200382"></script>
+<script src="games/art.js?v=1798200382"></script>
+<script src="games/journey.js?v=1798200382"></script>
+<script src="games/jericho.js?v=1798200382"></script>
+<script src="games/scene.js?v=1798200382"></script>
+<script src="games/whoami.js?v=1798200382"></script>
+<script src="games/goliath.js?v=1798200382"></script>
+<script src="games/emoji.js?v=1798200382"></script>
+<script src="games/lions.js?v=1798200382"></script>
+<script src="games/memory.js?v=1798200382"></script>
+<script src="games/charades.js?v=1798200382"></script>
+<script src="games/babel.js?v=1798200382"></script>
+<script src="games/verse.js?v=1798200382"></script>
+<script src="games/truth.js?v=1798200382"></script>
 <script>
 window.claude?.hot?.snapshot?.(()=>S);
 const PM=/^#buzzer(?:-([1-4]))?$/.exec(location.hash)||(/^[1-4]$/.test(QS.get('team')||'')?[0,QS.get('team')]:QS.has('buzzer')?[0,0]:null);
