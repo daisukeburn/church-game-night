@@ -29,7 +29,7 @@ REG[1]={mount(root,G){
  let pos,t,over,log,busy=false,moved=-1,iv=0,to=0;
  /* walk the team's character one space at a time */
  function walk(target,cb){const stepf=()=>{if(pos[t]===target){cb();return}pos[t]+=pos[t]<target?1:-1;G.beep(380+pos[t]*9,.05);draw();to=setTimeout(stepf,340)};stepf()}
- root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="ask">Show the clue</button><button type="button" data-a="reset">Start over</button></div><div class="jr"></div><div class="banner" hidden></div><div class="dicebox" hidden><div class="dice"></div><p></p></div>`;
+ root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="ask">Show the clue</button></div><div class="jr"></div><div class="banner" hidden></div><div class="dicebox" hidden><div class="dice"></div><p></p></div>`;
  const q=s=>root.querySelector(s);
  function draw(){
   let h='';
