@@ -67,6 +67,15 @@ main{flex:1;overflow:auto;padding:20px}
 #setup select{width:6em}
 #setup input{border-left:12px solid var(--c)}
 #setup #buzzMode{width:10em}
+#jep{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%;margin-top:6px}
+#jep .h{flex:1;min-width:120px;text-align:center;border:4px solid var(--ink);border-radius:18px;padding:10px;background:color-mix(in srgb,var(--c) 16%,#fff);box-shadow:0 5px 0 var(--c);transition:opacity .3s,transform .3s}
+#jep .h i{display:block;font-style:normal;font-size:clamp(54px,7vw,96px);line-height:1.1}
+#jep .h b{font:400 clamp(16px,1.6vw,24px) var(--display)}
+#jep .h.shake i{animation:jepshake .32s infinite}
+#jep .h.out{opacity:.3;transform:scale(.9)}
+#jep .h.win{transform:scale(1.06);box-shadow:0 5px 0 var(--c),0 0 0 6px var(--gold)}
+#jepMsg{width:100%;text-align:center;font:400 clamp(20px,2.2vw,32px) var(--display);min-height:1.3em}
+@keyframes jepshake{0%,100%{transform:translateY(-12px) rotate(-12deg)}50%{transform:translateY(12px) rotate(10deg)}}
 #rulesStart{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 4px}
 #rulesStart b{font:400 clamp(20px,2vw,28px) var(--display);width:100%}
 #rulesStart button[data-first]{font:400 clamp(18px,1.8vw,26px) var(--display);padding:.45em 1em;background:var(--c,#fff);color:var(--ink)}
@@ -287,10 +296,10 @@ const RULES=[
  ['Who starts: Team 1 builds first, then the teams take turns in order. Send a different member to the screen every turn.','On your team\u2019s turn, the words of a Bible verse appear in a shuffled pile. The team may call out the next word.','The member taps the words in the right order to build the verse. The clock is running.','A wrong word costs 3 seconds.','Finishing scores 100 plus 10 for every second left. Running out of time scores 10 for each word placed.','Verses get longer each round. Every team gets three turns, and the team with the most points wins.']
 ];
 /* pick is true when the card opens with the game: the host then chooses which team starts. Opened later from How to play, it only shows the rules. */
-let FIRST=0;
-function showRules(i,pick){$('rulesTitle').textContent='How to play '+GAMES[i][0];$('rulesPic').innerHTML=window.DRAW?DRAW.pic(DRAW.cards[i]):'';
+let FIRST=0,jepT=0;
+function showRules(i,pick){clearTimeout(jepT);$('rulesList').hidden=false;$('rulesTitle').textContent='How to play '+GAMES[i][0];$('rulesPic').innerHTML=window.DRAW?DRAW.pic(DRAW.cards[i]):'';
  $('rulesList').innerHTML=RULES[i].filter(r=>BUZZERS||!/buzz/i.test(r)).map(r=>r.replace(/^Who starts: Team 1 /,'Who starts: the host picks the team. That team ')).concat(i===7?[]:['The host can change whose turn it is at any time: press Give turn beside a team\u2019s name at the top of the screen.']).map(r=>`<li>${esc(r)}</li>`).join('');
- const ask=pick&&i!==7;$('rulesStart').innerHTML=ask?'<b>Which team starts?</b>'+S.teams.slice(0,S.n).map((t,k)=>`<button type="button" data-first="${k}" style="--c:var(--t${k})">${esc(t.name)}</button>`).join('')+'<button type="button" data-first="r">Pick at random</button>':'';
+ const ask=pick&&i!==7;$('rulesStart').innerHTML=ask?'<b>Which team starts?</b>'+S.teams.slice(0,S.n).map((t,k)=>`<button type="button" data-first="${k}" style="--c:var(--t${k})">${esc(t.name)}</button>`).join('')+'<button type="button" data-jep>Jack en poy</button>':'';
  document.querySelector('[data-rulesok]').hidden=ask;$('rules').hidden=false}
 const GLASS=['#ff5a5f','#2f9bff','#ff9f1c','#22b86b','#8b5cf6'];
 const CARD=['#ff5a5f','#ff9f1c','#e8a04a','#8b5cf6','#22b86b','#2f9bff','#10b3a3','#f2542d','#7a5cff','#ec4899','#f59e0b','#0ea5e9'];
@@ -715,8 +724,33 @@ function finalStep(){
 }
 /* Reset the game on screen: take back the points and the star it gave, then start it again from the beginning. */
 function resetGame(){S.teams.forEach((t,i)=>{t.score-=G.tally[i]||0});if(G.credited&&G.starred)G.starred.forEach(i=>{S.wins[i]=Math.max(0,S.wins[i]-1)});G.starred=null;P=null;A=null;$('overlay').hidden=true;show(S.view)}
+function firstPick(i){clearTimeout(jepT);FIRST=i;
+ if(S.view==='quiz'){if(!F){S.turn=FIRST;drawBoard();drawScores();save()}}else show(S.view);
+ $('rules').hidden=true;beep(660,.15)}
 function newGame(){S.used=Array(25).fill(false);S.turn=FIRST%S.n;S.qp=[0,0,0,0];F=null;show('quiz')}
 
+/* ---- jack en poy: every team throws rock, paper or scissors; ties and three-way stand-offs are thrown again; the last team left starts ---- */
+function jepStart(){
+ const HAND=['\u270A','\u270B','\u270C\uFE0F'],NAME=['Rock','Paper','Scissors'];let alive=S.teams.slice(0,S.n).map((_,i)=>i);
+ $('rulesList').hidden=true;$('rulesTitle').textContent='Who starts?';
+ $('rulesStart').innerHTML='<b>Jack en poy!</b><div id="jep">'+alive.map(i=>`<div class="h" data-h="${i}" style="--c:var(--t${i})"><i>\u270A</i><b>${esc(S.teams[i].name)}</b></div>`).join('')+'</div><div id="jepMsg"></div>';
+ const box=i=>document.querySelector(`#jep [data-h="${i}"]`),msg=t=>{const m=$('jepMsg');if(m)m.textContent=t};
+ (function round(){
+  if(!$('jep'))return;
+  alive.forEach(i=>{box(i).className='h shake';box(i).firstChild.textContent=HAND[0]});msg('Jack\u2026 en\u2026 poy!');beep(440,.1);
+  jepT=setTimeout(()=>{if(!$('jep'))return;
+   const th={};alive.forEach(i=>{th[i]=Math.floor(Math.random()*3);box(i).className='h';box(i).firstChild.textContent=HAND[th[i]]});
+   const kinds=[...new Set(alive.map(i=>th[i]))];beep(660,.12);
+   if(kinds.length!==2){msg(kinds.length===1?'All '+NAME[kinds[0]].toLowerCase()+'. A tie! Again\u2026':'Rock, paper and scissors. No winner! Again\u2026');jepT=setTimeout(round,1500);return}
+   /* rock 0 beats scissors 2, paper 1 beats rock 0, scissors 2 beats paper 1 */
+   const [a,b]=kinds,win=(a+1)%3===b?b:a;
+   alive.filter(i=>th[i]!==win).forEach(i=>box(i).classList.add('out'));alive=alive.filter(i=>th[i]===win);
+   if(alive.length>1){msg(NAME[win]+' wins. '+alive.map(i=>S.teams[i].name).join(' and ')+' throw again\u2026');jepT=setTimeout(round,1700);return}
+   const w=alive[0];box(w).classList.add('win');msg(NAME[win]+' wins. '+S.teams[w].name+' starts!');good();
+   jepT=setTimeout(()=>{if($('jep'))firstPick(w)},2200);
+  },1500);
+ })();
+}
 /* ---- full screen: the button in the header, or the F key ---- */
 function fullToggle(){const d=document,el=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;
  try{if(on)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>fullNo())}}catch(e){fullNo()}}
@@ -743,9 +777,8 @@ document.addEventListener('click',e=>{
  else if('rules' in d)showRules(S.view==='quiz'?0:+S.view)
  else if('rulesok' in d)$('rules').hidden=true
  /* the host chose the team that starts: the game begins again from the top with that team */
- else if(d.first!==undefined){FIRST=d.first==='r'?Math.floor(Math.random()*S.n):+d.first;
-  if(S.view==='quiz'){if(!F){S.turn=FIRST;drawBoard();drawScores();save()}}else show(S.view);
-  $('rules').hidden=true;beep(660,.15)}
+ else if(d.first!==undefined)firstPick(+d.first)
+ else if('jep' in d)jepStart()
  else if(d.pteam!==undefined){pteam=+d.pteam;drawPhone();if(room&&pteam>=0)room.presence({team:pteam,n:pn}).catch(()=>{})}
  else if(d.aopt!==undefined){if(A&&!A.done){A.pick=+d.aopt;A.ok=A.pick===A.q[2];A.done=true;$('clock').className='';(A.ok?good:bad)();drawA()}}
  else if('areveal' in d){$('clock').className='';if(A.kind!=='mc')A.rev=true;else A.done=true;drawA()}
