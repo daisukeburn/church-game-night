@@ -69,8 +69,9 @@ REG[3]={mount(root,G){
  const TILE=['#ff5a5f','#2f9bff','#22b86b','#ff9f1c','#8b5cf6'];
  const ROUNDS=6;
  const LIST=SCENES.map(x=>x[0]).sort();
+ let worth=0,judge=false,result='';
  let dead=[],played=0,order=G.shuffle(SCENES.map((_,i)=>i)),at=0,open,t=0,picked,solved,shown=-1;
- root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="guess">Guess the scene</button><button type="button" data-a="pass">No guess, next team</button><button type="button" data-a="next">Next scene</button></div><div class="sc"></div>`;
+ root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="show">Show the answer</button><button type="button" class="gold" data-a="right">Correct</button><button type="button" data-a="wrong">Wrong</button><button type="button" data-a="pass">No guess, next team</button><button type="button" data-a="next">Next scene</button></div><div class="sc"></div>`;
  const q=s=>root.querySelector(s);
  function draw(){
   const [ans,ref,key]=SCENES[order[at]],left=N-open.length;
@@ -78,26 +79,29 @@ REG[3]={mount(root,G){
   const pic=q('.sc>img');if(pic&&!pic.dataset.w){pic.dataset.w=1;pic.addEventListener('error',()=>{const d=document.createElement('div');d.innerHTML=DRAW.pic(key);pic.replaceWith(d.firstChild)})}
   q('.sc').querySelectorAll('.cover>g').forEach((b,i)=>b.classList.toggle('off',solved||open.includes(i)));
   const bz=G.buzzMode();
-  q('.note').innerHTML=solved?`${G.esc(ans)} <span class="log">${ref}</span>`:bz?(picked?`${G.who(t)} buzzed in. Guess the scene!`:'Host removes a piece. Buzz in to guess.'):`${G.who(t)}: ${picked?'say your guess, or pass':'pick one piece to remove'}`;
+  q('.note').innerHTML=solved?`${G.esc(ans)} <span class="log">${ref}</span>`+(judge?` Was ${G.who(t)} right? Worth ${worth}.`:result?` ${result}`:''):bz?(picked?`${G.who(t)} buzzed in. Guess the scene!`:'Host removes a piece. Buzz in to guess.'):`${G.who(t)}: ${picked?'say your guess out loud, or pass':'pick one piece to remove'}`;
   q('[data-a=pass]').textContent=bz?'Wrong guess':'No guess, next team';
-  q('.log').textContent=solved?'':`Scene ${played+1} of ${ROUNDS}. Worth ${left*PTS} points now`;
+  q('.gbar>.log').textContent=solved?'':`Scene ${played+1} of ${ROUNDS}. Worth ${left*PTS} points now`;
   q('[data-a=next]').textContent=played+1>=ROUNDS?'See the results':'Next scene';
-  q('[data-a=guess]').hidden=q('[data-a=pass]').hidden=solved||!picked;
-  q('[data-a=next]').hidden=!solved;
-  G.turn(solved?-1:t);
+  q('[data-a=show]').hidden=q('[data-a=pass]').hidden=solved||!picked;
+  q('[data-a=right]').hidden=q('[data-a=wrong]').hidden=!judge;
+  q('[data-a=next]').hidden=!solved||judge;
+  G.turn(solved&&!judge?-1:t);
  }
  const hear=()=>{if(G.buzzMode())G.listen(team=>{if(solved||picked||!open.length){hear();return}t=team;picked=true;draw()})};
- function fresh(){dead=[];open=[];picked=false;solved=false;hear();draw()}
+ function fresh(){dead=[];open=[];picked=false;solved=false;judge=false;result='';hear();draw()}
  const H={
   tile(b){if(picked||solved)return;open.push(+b.dataset.i);if(!G.buzzMode())picked=true;G.beep(520,.1);draw()},
-  /* the host taps what the team said; the game judges it */
-  guess(){if(solved||!picked)return;const team=t;G.pick(team,LIST,LIST.indexOf(SCENES[order[at]][0]),dead,(ok,i)=>{if(ok==null)return;
-   if(ok){G.unlisten();G.add(team,(N-open.length)*PTS);G.good();solved=true;draw()}else{if(i>=0)dead.push(i);G.bad();H.pass()}})},
+  /* The team has said its guess. The whole picture and its name are shown, then the host marks the guess right or wrong.
+     No list of scenes is put on the screen, so nothing is given away about the scenes still to come. */
+  show(){if(solved||!picked)return;G.unlisten();worth=(N-open.length)*PTS;solved=true;judge=true;G.beep(660,.15);draw()},
+  right(){if(!judge)return;judge=false;G.add(t,worth);G.good();result=`${G.esc(G.name(t))} +${worth}`;draw()},
+  wrong(){if(!judge)return;judge=false;G.bad();result='Wrong guess. No points for this scene.';draw()},
   pass(){picked=false;if(G.buzzMode())hear();else t=(t+1)%G.n;if(open.length>=N)solved=true;draw()},
   next(){played++;if(played>=ROUNDS){G.finish();return}at=(at+1)%order.length;t=(t+1)%G.n;fresh()}
  };
  G.on(root,H);
  /* the host may hand the turn to any team */
- G.setTurn=i=>{if(solved){t=(i+G.n-1)%G.n;return}t=i;draw()};
+ G.setTurn=i=>{if(judge){t=i;draw();return}if(solved){t=(i+G.n-1)%G.n;return}t=i;draw()};
  fresh();
 },unmount(){BUZ.cb=null}};
