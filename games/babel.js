@@ -4,15 +4,28 @@
 REG[10]={mount(root,G){
  G.css('css-babel',`
 .bo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:stretch}
-.bo .sky{position:relative;border:5px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:26px;overflow:hidden;background:linear-gradient(#ffd89a,#ffb36b 62%,#d98a4e 62%,#c97a40);min-height:clamp(340px,64vh,680px);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:12px 12px 9%}
-.bo .sun{position:absolute;top:6%;right:8%;width:13%;aspect-ratio:1;border-radius:50%;background:#fff3c4;border:4px solid var(--ink)}
-.bo .tower{display:flex;flex-direction:column-reverse;align-items:center;width:100%;position:relative}
-.bo .tower button{display:block;margin-top:-3px;background:#c98a4a;border:3px solid var(--ink);border-radius:8px;box-shadow:none;font:800 clamp(14px,1.45vw,22px)/1.1 var(--body);color:#fff;text-shadow:0 1px 0 rgba(29,42,77,.7);padding:.36em .5em;cursor:grab;touch-action:none;user-select:none;text-align:center}
-.bo .tower button:nth-child(odd){background:#b9763a}
-.bo .tower button:hover{background:#e0a25e;transform:none;box-shadow:none}
-.bo .cap{position:absolute;left:0;right:0;bottom:1.5%;text-align:center;font:400 clamp(15px,1.6vw,24px) var(--display);color:#fff;text-shadow:0 2px 0 var(--ink)}
+.bo .sky{position:relative;border:5px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:26px;overflow:hidden;background:#f6b26b;min-height:clamp(340px,64vh,680px);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:12px 16px 0}
+.bo .sky>svg.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bo .tower{display:flex;flex-direction:column-reverse;align-items:center;width:92%;position:relative;z-index:1}
+/* every block is a course of baked brick: mortar lines, a lit top edge and a shaded underside */
+.bo .tower button{display:block;margin-top:-3px;border:3px solid var(--ink);border-radius:7px;font:800 clamp(14px,1.45vw,22px)/1.1 var(--body);color:#fff;text-shadow:0 2px 0 rgba(60,28,8,.85),0 0 6px rgba(60,28,8,.6);padding:.42em .5em;cursor:grab;touch-action:none;user-select:none;text-align:center;
+ background:
+  linear-gradient(rgba(255,235,190,.45),rgba(255,235,190,0) 28%,rgba(70,30,5,0) 70%,rgba(70,30,5,.38)),
+  repeating-linear-gradient(90deg,rgba(90,42,12,.34) 0 2px,transparent 2px 46px),
+  linear-gradient(#cf8f4f,#b8763a);
+ box-shadow:inset 0 3px 0 rgba(255,240,205,.5),inset 0 -4px 0 rgba(70,30,5,.3),0 4px 0 rgba(60,28,8,.35)}
+.bo .tower button:nth-child(odd){background:
+  linear-gradient(rgba(255,235,190,.4),rgba(255,235,190,0) 28%,rgba(70,30,5,0) 70%,rgba(70,30,5,.4)),
+  repeating-linear-gradient(90deg,transparent 0 23px,rgba(90,42,12,.34) 23px 25px,transparent 25px 46px),
+  linear-gradient(#c07f42,#a96a31)}
+.bo .tower button:hover:not(:disabled){filter:brightness(1.14);transform:translateY(-2px)}
+.bo .tower button:disabled{cursor:default;opacity:1}
+.bo .plinth{position:relative;z-index:1;width:100%;height:clamp(26px,5vh,48px);margin-top:-3px;border:3px solid var(--ink);border-bottom:0;border-radius:10px 10px 0 0;
+ background:linear-gradient(rgba(255,235,190,.4),rgba(70,30,5,.25)),repeating-linear-gradient(90deg,rgba(90,42,12,.3) 0 2px,transparent 2px 58px),linear-gradient(#9c6230,#84501f);display:flex;justify-content:center;align-items:flex-end}
+.bo .plinth i{display:block;width:13%;height:78%;background:#3b2412;border:3px solid var(--ink);border-bottom:0;border-radius:99px 99px 0 0}
+.bo .cap{position:absolute;left:0;right:0;top:10px;text-align:center;font:400 clamp(15px,1.6vw,24px) var(--display);color:#fff;text-shadow:0 2px 0 var(--ink);z-index:2}
 .bo .sky.over{box-shadow:0 8px 0 var(--ink),0 0 0 5px var(--hot)}
-.bo .rubble{font:400 clamp(22px,2.6vw,40px) var(--display);color:#fff;text-shadow:0 2px 0 var(--ink);margin-bottom:14%}
+.bo .rubble{font:400 clamp(24px,2.8vw,44px) var(--display);color:#fff;text-shadow:0 3px 0 var(--ink);margin-bottom:10%;animation:pop .4s}
 .bo .list{background:#fff;border:5px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:26px;padding:clamp(12px,1.6vw,22px);display:flex;flex-direction:column;gap:8px}
 .bo h3{font-size:clamp(20px,2.3vw,34px);line-height:1.15}
 .bo .sub{font-weight:800;color:var(--mute);font-size:clamp(14px,1.3vw,19px)}
@@ -23,13 +36,13 @@ REG[10]={mount(root,G){
 .bo li{display:flex;align-items:center;gap:8px;min-width:0}
 .bo li b{font:400 clamp(16px,1.6vw,24px) var(--display);width:1.5em;text-align:right;color:var(--mute);flex:none}
 .bo li .slot{flex:1;min-width:0;min-height:2.3em;display:flex;align-items:center;border:3px dashed #b8c4d6;border-radius:12px;font:800 clamp(15px,1.6vw,25px)/1.12 var(--body);padding:.3em .6em;color:#9aa7bb;background:var(--soft)}
-.bo li .slot.full{border:3px solid var(--ink);background:#c98a4a;color:#fff;text-shadow:0 1px 0 rgba(29,42,77,.7);cursor:grab;touch-action:none;user-select:none;box-shadow:0 3px 0 var(--ink)}
+.bo li .slot.full{border:3px solid var(--ink);border-radius:8px;color:#fff;text-shadow:0 2px 0 rgba(60,28,8,.85);cursor:grab;touch-action:none;user-select:none;box-shadow:inset 0 3px 0 rgba(255,240,205,.5),inset 0 -4px 0 rgba(70,30,5,.3),0 3px 0 var(--ink);background:repeating-linear-gradient(90deg,rgba(90,42,12,.34) 0 2px,transparent 2px 46px),linear-gradient(#cf8f4f,#b8763a)}
 .bo li .slot.over{border-color:var(--hot);border-style:solid;background:var(--gold);color:var(--ink);text-shadow:none}
 .bo li .slot.ok{background:#c5f5d6;color:var(--ink);text-shadow:none;border:3px solid var(--ok);box-shadow:none;cursor:default}
 .bo li .slot.no{background:#ffd9de;color:var(--ink);text-shadow:none;border:3px solid var(--bad);box-shadow:none;cursor:default;flex-direction:column;align-items:flex-start}
 .bo li small{display:block;font-weight:800;font-size:.72em;opacity:.8}
 .bo .lift{opacity:.25}
-.boghost{position:fixed;z-index:60;pointer-events:none;font:800 clamp(15px,1.6vw,25px)/1.12 var(--body);padding:.34em .7em;background:#e0a25e;color:#fff;text-shadow:0 1px 0 rgba(29,42,77,.7);border:3px solid var(--ink);border-radius:10px;box-shadow:0 10px 0 rgba(29,42,77,.35);transform:rotate(-3deg);max-width:38vw}
+.boghost{position:fixed;z-index:60;pointer-events:none;font:800 clamp(15px,1.6vw,25px)/1.12 var(--body);padding:.42em .8em;color:#fff;text-shadow:0 2px 0 rgba(60,28,8,.85);border:3px solid var(--ink);border-radius:8px;box-shadow:inset 0 3px 0 rgba(255,240,205,.5),inset 0 -4px 0 rgba(70,30,5,.3),0 12px 0 rgba(29,42,77,.3);transform:rotate(-3deg);max-width:38vw;background:repeating-linear-gradient(90deg,rgba(90,42,12,.34) 0 2px,transparent 2px 46px),linear-gradient(#e3a565,#c98a4a)}
 .bo .calc{font:800 clamp(15px,1.5vw,22px)/1.35 var(--body);background:var(--soft);border:3px solid var(--ink);border-radius:14px;padding:.5em .8em}
 .bo .calc b{font:400 1.25em var(--display);color:var(--hot)}
 .bo .big{font:400 clamp(40px,6vw,90px) var(--display);color:var(--hot);text-align:center;margin:auto}
@@ -55,14 +68,29 @@ REG[10]={mount(root,G){
  const used=[];
  const pick=l=>{let p=SETS.filter(s=>!used.includes(s)&&s[4]===l);if(!p.length)p=SETS.filter(s=>!used.includes(s));const s=p[Math.floor(Math.random()*p.length)];used.push(s);return s};
  root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="start">Start</button><button type="button" class="gold" data-a="done">Done (Space)</button><button type="button" data-a="more"></button></div>
- <div class="bo"><div class="sky" data-drop="tower"><div class="sun"></div><div class="tower"></div><div class="cap"></div></div><div class="list"></div></div>`;
+ <div class="bo"><div class="sky" data-drop="tower"><svg class="scene" viewBox="0 0 400 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <defs><linearGradient id="bsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b4b8a"/><stop offset=".3" stop-color="#e2788a"/><stop offset=".55" stop-color="#ffb46b"/><stop offset=".74" stop-color="#ffe3a3"/></linearGradient>
+ <radialGradient id="bsun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff8dc"/><stop offset=".55" stop-color="#ffe08a"/><stop offset="1" stop-color="#ffb46b" stop-opacity="0"/></radialGradient>
+ <linearGradient id="bsand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9b071"/><stop offset="1" stop-color="#c78646"/></linearGradient></defs>
+ <rect width="400" height="520" fill="url(#bsky)"/>
+ <circle cx="318" cy="212" r="120" fill="url(#bsun)"/><circle cx="318" cy="212" r="38" fill="#fff6d2"/>
+ <g fill="#fff" opacity=".55"><ellipse cx="74" cy="92" rx="52" ry="11"/><ellipse cx="112" cy="82" rx="34" ry="10"/><ellipse cx="300" cy="62" rx="60" ry="10"/><ellipse cx="262" cy="72" rx="30" ry="8"/><ellipse cx="180" cy="150" rx="46" ry="7"/></g>
+ <g fill="#3a2a55" opacity=".5"><path d="M40 60l6 4 6-4M62 72l5 3 5-3M330 120l6 4 6-4M352 108l5 3 5-3" fill="none" stroke="#3a2a55" stroke-width="2.5" stroke-linecap="round"/></g>
+ <path d="M0 372L48 330L96 356L150 316L214 352L268 322L330 350L400 318L400 520L0 520Z" fill="#b88a8f" opacity=".7"/>
+ <path d="M0 396C60 372 110 384 170 396S300 376 400 392L400 520L0 520Z" fill="#d99a63"/>
+ <g fill="#8a5a36" opacity=".8"><rect x="18" y="372" width="26" height="24"/><rect x="48" y="364" width="18" height="32"/><rect x="70" y="378" width="30" height="18"/><path d="M48 364l9-9 9 9z"/><rect x="330" y="370" width="22" height="26"/><rect x="356" y="362" width="16" height="34"/><rect x="376" y="376" width="20" height="20"/></g>
+ <g stroke="#4f7a3a" stroke-width="4" stroke-linecap="round" fill="none"><path d="M118 398C116 384 119 374 122 364"/><path d="M122 364c-10-6-18-4-24 2M122 364c10-6 18-4 24 2M122 364c-4-10-12-12-18-12M122 364c4-10 12-12 18-12"/><path d="M298 398c2-12 0-20-3-28"/><path d="M295 370c-9-5-16-3-21 2M295 370c9-5 16-3 21 2M295 370c-3-9-10-10-15-10M295 370c3-9 10-10 15-10"/></g>
+ <path d="M0 412C80 398 150 420 230 410S340 398 400 410L400 520L0 520Z" fill="url(#bsand)"/>
+ <path d="M0 462C70 448 160 470 250 458S360 450 400 458L400 520L0 520Z" fill="#b97a3f"/>
+ <g fill="#8a5a2c" opacity=".55"><ellipse cx="40" cy="486" rx="26" ry="5"/><ellipse cx="366" cy="494" rx="30" ry="5"/><ellipse cx="96" cy="506" rx="18" ry="4"/></g>
+</svg><div class="tower"></div><div class="plinth"><i></i></div><div class="cap"></div></div><div class="list"></div></div>`;
  const q=s=>root.querySelector(s);
  /* tower: the items still on the tower, bottom block first. slots: what the team has set in each place, or -1. */
  let t=G.first||0,turn=0,cur=null,tower=[],slots=[],phase='ready',secs=0,par=60,iv=0,res=null;
  function sky(){
   const N=cur?cur[2].length:9,T=q('.tower');
-  if(phase==='ready')T.innerHTML=Array.from({length:9},(_,i)=>`<button type="button" disabled style="width:${96-i*6}%;cursor:default">&nbsp;</button>`).join('');
-  else T.innerHTML=tower.length?tower.map((it,i)=>`<button type="button" data-a="block" data-src="t" data-it="${it}" ${phase==='done'?'disabled':''} style="width:${Math.round(100-i*(26/Math.max(1,N-1)))}%">${G.esc(cur[2][it])}</button>`).join(''):'<div class="rubble">The tower is down!</div>';
+  if(phase==='ready')T.innerHTML=Array.from({length:9},(_,i)=>`<button type="button" disabled style="width:${98-i*7}%">&nbsp;</button>`).join('');
+  else T.innerHTML=tower.length?tower.map((it,i)=>`<button type="button" data-a="block" data-src="t" data-it="${it}" ${phase==='done'?'disabled':''} style="width:${Math.round(100-i*(30/Math.max(1,N-1)))}%">${G.esc(cur[2][it])}</button>`).join(''):'<div class="rubble">The tower is down!</div>';
   q('.cap').textContent=phase==='ready'?'The tower of Babel':tower.length?`${tower.length} ${tower.length===1?'block':'blocks'} left on the tower`:'';
  }
  function list(){
