@@ -31,6 +31,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 <style>
 header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:10px 20px;border-bottom:4px solid var(--ink);background:#fff}
+#fullBtn{font-size:15px;padding:.45em .9em;white-space:nowrap}
+#phone~header #fullBtn{display:none}
 header h1{font-size:clamp(22px,2.6vw,34px);line-height:1}
 header h1 span{background:linear-gradient(transparent 55%,var(--gold) 55%)}
 header h1 small{display:block;font:800 13px var(--body);color:var(--hot);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
@@ -52,6 +54,7 @@ header h1 small{display:block;font:800 13px var(--body);color:var(--hot);letter-
 <header>
   <h1><small>Fellowship edition</small><span>Church game night</span></h1>
   <div id="scores" aria-live="polite"></div>
+  <button type="button" id="fullBtn">Full screen</button>
 </header>
 
 <style>
@@ -714,10 +717,18 @@ function finalStep(){
 function resetGame(){S.teams.forEach((t,i)=>{t.score-=G.tally[i]||0});if(G.credited&&G.starred)G.starred.forEach(i=>{S.wins[i]=Math.max(0,S.wins[i]-1)});G.starred=null;P=null;A=null;$('overlay').hidden=true;show(S.view)}
 function newGame(){S.used=Array(25).fill(false);S.turn=FIRST%S.n;S.qp=[0,0,0,0];F=null;show('quiz')}
 
+/* ---- full screen: the button in the header, or the F key ---- */
+function fullToggle(){const d=document,el=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement;
+ try{if(on)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>fullNo())}}catch(e){fullNo()}}
+function fullNo(){const b=$('fullBtn');b.textContent='Press F11 for full screen';setTimeout(fullLabel,4000)}
+function fullLabel(){$('fullBtn').textContent=document.fullscreenElement||document.webkitFullscreenElement?'Exit full screen':'Full screen'}
+document.addEventListener('fullscreenchange',fullLabel);document.addEventListener('webkitfullscreenchange',fullLabel);
+addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||'')){e.preventDefault();fullToggle()}});
 /* ---- events ---- */
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
- if(d.adj!==undefined){S.teams[+d.adj].score+=+d.by;drawScores();save()}
+ if(t.id==='fullBtn')fullToggle();
+ else if(d.adj!==undefined){S.teams[+d.adj].score+=+d.by;drawScores();save()}
  else if(d.go)show(d.go)
  else if('again' in d)show(S.view)
  /* the host hands the turn to a team */
