@@ -75,7 +75,7 @@ REG[3]={mount(root,G){
  const q=s=>root.querySelector(s);
  function draw(){
   const [ans,ref,key]=SCENES[order[at]],left=N-open.length;
-  if(shown!==at){shown=at;q('.sc').innerHTML=`<img src="images/${key}.jpg" alt="">`+`<svg class="cover" viewBox="0 0 300 200" preserveAspectRatio="none">${cover()}</svg>`}
+  if(shown!==at){shown=at;q('.sc').innerHTML=`<img src="${window.IMG&&window.IMG[key]||`images/${key}.jpg`}" alt="">`+`<svg class="cover" viewBox="0 0 300 200" preserveAspectRatio="none">${cover()}</svg>`}
   const pic=q('.sc>img');if(pic&&!pic.dataset.w){pic.dataset.w=1;pic.addEventListener('error',()=>{const d=document.createElement('div');d.innerHTML=DRAW.pic(key);pic.replaceWith(d.firstChild)})}
   q('.sc').querySelectorAll('.cover>g').forEach((b,i)=>b.classList.toggle('off',solved||open.includes(i)));
   const bz=G.buzzMode();
