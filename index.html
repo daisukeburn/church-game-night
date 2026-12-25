@@ -301,7 +301,7 @@ const RULES=[
 ];
 /* pick is true when the card opens with the game: the host then chooses which team starts. Opened later from How to play, it only shows the rules. */
 let FIRST=0,jepT=0;
-function showRules(i,pick){clearTimeout(jepT);$('rulesList').hidden=false;$('rulesTitle').textContent='How to play '+GAMES[i][0];$('rulesPic').innerHTML=window.DRAW?DRAW.pic(DRAW.cards[i]):'';
+function showRules(i,pick){clearTimeout(jepT);{const tt=$('turnToast');if(tt)tt.classList.remove('show')}$('rulesList').hidden=false;$('rulesTitle').textContent='How to play '+GAMES[i][0];$('rulesPic').innerHTML=window.DRAW?DRAW.pic(DRAW.cards[i]):'';
  $('rulesList').innerHTML=RULES[i].filter(r=>BUZZERS||!/buzz/i.test(r)).map(r=>r.replace(/^Who starts: Team 1 /,'Who starts: the host picks the team. That team ')).concat([3,4,6,9,10,11,12].includes(i)?['Want a longer game? The host can press the + button at any time to add one more turn for each team.']:[]).concat(i===7?[]:['The host can change whose turn it is at any time: press Give turn beside a team\u2019s name at the top of the screen.']).map(r=>`<li>${esc(r)}</li>`).join('');
  const ask=pick&&i!==7;$('rulesStart').innerHTML=ask?'<b>Which team starts?</b>'+S.teams.slice(0,S.n).map((t,k)=>`<button type="button" data-first="${k}" style="--c:var(--t${k})">${esc(t.name)}</button>`).join('')+'<button type="button" data-jep>Jack en poy</button>':'';
  document.querySelector('[data-rulesok]').hidden=ask;$('rules').hidden=false}
@@ -731,9 +731,9 @@ function finalStep(){
 }
 /* Reset the game on screen: take back the points and the star it gave, then start it again from the beginning. */
 function resetGame(){S.teams.forEach((t,i)=>{t.score-=G.tally[i]||0});if(G.credited&&G.starred)G.starred.forEach(i=>{S.wins[i]=Math.max(0,S.wins[i]-1)});G.starred=null;P=null;A=null;$('overlay').hidden=true;show(S.view)}
-function firstPick(i){clearTimeout(jepT);FIRST=i;
- if(S.view==='quiz'){if(!F){S.turn=FIRST;drawBoard();drawScores();save()}}else show(S.view);
- $('rules').hidden=true;beep(660,.15)}
+function firstPick(i){clearTimeout(jepT);FIRST=i;$('rules').hidden=true;G.hi=-1;
+ if(S.view==='quiz'){if(!F){S.turn=FIRST;drawBoard();drawScores();save();G.turn(FIRST)}}else show(S.view);
+ beep(660,.15)}
 function newGame(){S.used=Array(25).fill(false);S.turn=FIRST%S.n;S.qp=[0,0,0,0];F=null;show('quiz')}
 
 /* ---- jack en poy: every team throws rock, paper or scissors; ties and three-way stand-offs are thrown again; the last team left starts ---- */
@@ -890,6 +890,13 @@ main>section:not([hidden])>*:nth-child(3){animation-delay:.12s}
 #overlay,#rules,#end{background:rgba(18,26,60,.62);backdrop-filter:blur(7px)}
 #card,#rulesCard,#endCard{box-shadow:0 12px 0 var(--navy),0 0 0 6px rgba(255,207,51,.9),0 30px 60px rgba(0,0,0,.35)}
 #endCard{background:linear-gradient(#fff,#fff8dc)}
+/* the How to play card never grows taller than the screen: the rules scroll, and the team buttons stay in view */
+#rulesCard{max-height:94vh;width:min(1180px,100%);align-items:start}
+#rulesCard>div:last-child{display:flex;flex-direction:column;min-height:0;max-height:calc(94vh - 2*clamp(16px,2.6vw,32px))}
+#rulesCard ol{overflow:auto;min-height:3em;flex:1 1 auto;padding-right:8px;margin-bottom:12px}
+#rulesStart{flex:none;border-top:4px dashed #c9d3e3;padding-top:12px;margin:0 0 4px}
+#rulesStart b{font-size:clamp(22px,2.2vw,34px);color:var(--hot)}
+#rulesCard [data-rulesok]{flex:none;align-self:flex-start}
 /* confetti: mixed shapes */
 #fx{z-index:20}
 #fx i:nth-child(3n){border-radius:50%;width:14px;height:14px}
@@ -912,21 +919,21 @@ main>section:not([hidden])>*:nth-child(3){animation-delay:.12s}
 @media (prefers-reduced-motion:reduce){body::after{animation:none}#turnToast,#flash{display:none}}
 </style>
 <div id="flash" aria-hidden="true"></div><div id="turnToast" aria-hidden="true"></div>
-<script src="games/qrcode.js?v=1798202035"></script>
-<script src="games/riddles.js?v=1798202035"></script>
-<script src="games/art.js?v=1798202035"></script>
-<script src="games/journey.js?v=1798202035"></script>
-<script src="games/jericho.js?v=1798202035"></script>
-<script src="games/scene.js?v=1798202035"></script>
-<script src="games/whoami.js?v=1798202035"></script>
-<script src="games/goliath.js?v=1798202035"></script>
-<script src="games/emoji.js?v=1798202035"></script>
-<script src="games/lions.js?v=1798202035"></script>
-<script src="games/memory.js?v=1798202035"></script>
-<script src="games/charades.js?v=1798202035"></script>
-<script src="games/babel.js?v=1798202035"></script>
-<script src="games/verse.js?v=1798202035"></script>
-<script src="games/truth.js?v=1798202035"></script>
+<script src="games/qrcode.js?v=1798202315"></script>
+<script src="games/riddles.js?v=1798202315"></script>
+<script src="games/art.js?v=1798202315"></script>
+<script src="games/journey.js?v=1798202315"></script>
+<script src="games/jericho.js?v=1798202315"></script>
+<script src="games/scene.js?v=1798202315"></script>
+<script src="games/whoami.js?v=1798202315"></script>
+<script src="games/goliath.js?v=1798202315"></script>
+<script src="games/emoji.js?v=1798202315"></script>
+<script src="games/lions.js?v=1798202315"></script>
+<script src="games/memory.js?v=1798202315"></script>
+<script src="games/charades.js?v=1798202315"></script>
+<script src="games/babel.js?v=1798202315"></script>
+<script src="games/verse.js?v=1798202315"></script>
+<script src="games/truth.js?v=1798202315"></script>
 <script>
 window.claude?.hot?.snapshot?.(()=>S);
 const PM=/^#buzzer(?:-([1-4]))?$/.exec(location.hash)||(/^[1-4]$/.test(QS.get('team')||'')?[0,QS.get('team')]:QS.has('buzzer')?[0,0]:null);
