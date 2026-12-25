@@ -73,6 +73,8 @@ REG[1]={mount(root,G){
    });
   },pos[t]<11?1:pos[t]<22?2:3,'ana');
  }});
+ /* the host may hand the turn to any team */
+ G.setTurn=i=>{if(over||busy)return false;t=i;draw()};
  reset();
  this.stop=()=>{clearInterval(iv);clearTimeout(to)};
 },unmount(){this.stop&&this.stop()}};

@@ -44,6 +44,8 @@ REG[9]={mount(root,G){
  peek.onpointerdown=()=>{q('.secret').textContent=secret};
  peek.onpointerup=peek.onpointerleave=peek.onpointercancel=()=>{if(phase==='peek')q('.secret').textContent='Everyone else, eyes closed while the actor looks.'};
  function end(ok){clearInterval(iv);if(ok){G.add(t,200);G.good()}else G.bad();phase='done';draw();q('.secret').textContent=secret;to=setTimeout(()=>{turns++;if(turns>=G.n*3){G.finish();return}t=(t+1)%G.n;phase='spin';draw()},2500)}
+ /* the host may hand the turn to any team */
+ G.setTurn=i=>{if(phase==='spin'||phase==='peek'){t=i;draw()}else t=(i+G.n-1)%G.n};
  G.on(root,{
   spin(){if(phase!=='spin')return;phase='spinning';cat=Math.floor(Math.random()*6);
    rot=Math.ceil(rot/360)*360+1440+(360-(cat*60+30));q('.wheel').style.transform=`rotate(${rot}deg)`;draw();

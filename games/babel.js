@@ -1,6 +1,6 @@
 /* 11. Tower of Babel Stack: teams take turns dropping blocks that shrink and speed up. Topple it and you lose. */
 REG[10]={mount(root,G){
- root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="drop">Drop the block</button><button type="button" data-a="reset">New tower</button></div><canvas class="play" width="1000" height="560"></canvas>`;
+ root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="drop">Drop the block</button></div><canvas class="play" width="1000" height="560"></canvas>`;
  const q=s=>root.querySelector(s),cv=q('canvas'),cx=cv.getContext('2d');
  const H=34,BASE=520,COL=['#ff6b6b','#35c9b4','#ffa63d','#b792ff'];
  let stack,blk,phase,t,raf=0,last=performance.now(),msg,bits;
@@ -34,6 +34,8 @@ REG[10]={mount(root,G){
  }
  function loop(now){const dt=Math.min(.04,(now-last)/1000);last=now;step(dt);draw();raf=requestAnimationFrame(loop)}
  cv.onpointerdown=drop;
+ /* the host may hand the turn to any team */
+ G.setTurn=i=>{if(phase!=='slide')return false;t=i;note()};
  G.on(root,{reset,drop});
  reset();raf=requestAnimationFrame(loop);
  this.stop=()=>{cancelAnimationFrame(raf);raf=0};

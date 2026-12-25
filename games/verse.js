@@ -65,6 +65,8 @@ REG[11]={mount(root,G){
    else{left=Math.max(0,left-3);G.beep(150,.15);b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}
   }
  });
+ /* the host may hand the turn to any team */
+ G.setTurn=i=>{if(phase==='go')return false;t=i;draw()};
  draw();
  this.stop=()=>clearInterval(iv);
 },unmount(){this.stop&&this.stop()}};

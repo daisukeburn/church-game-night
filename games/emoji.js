@@ -43,6 +43,8 @@ REG[6]={mount(root,G){
   /* the host may look at the answer first and then judge the team that is answering */
   show(){if(phase!=='open')return;if(who<0){reveal('No points this time.');return}frozen=pts();clearInterval(iv);G.unlisten();ansUp=true;draw()}
  };
+ /* the host may hand the turn to any team */
+ G.setTurn=i=>{if(phase==='open'){who=i;if(!steal)t=i}else t=i;draw()};
  G.on(root,H);
  draw();
  this.stop=()=>{clearInterval(iv);G.unlisten()};

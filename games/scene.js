@@ -97,5 +97,7 @@ REG[3]={mount(root,G){
   next(){played++;if(played>=ROUNDS){G.finish();return}at=(at+1)%order.length;t=(t+1)%G.n;fresh()}
  };
  G.on(root,H);
+ /* the host may hand the turn to any team */
+ G.setTurn=i=>{if(solved){t=(i+G.n-1)%G.n;return}t=i;draw()};
  fresh();
 },unmount(){BUZ.cb=null}};

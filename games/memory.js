@@ -10,7 +10,7 @@ REG[8]={mount(root,G){
 .ark .water{position:absolute;left:0;right:0;bottom:0;background:rgba(47,143,224,.55);border-top:4px solid #bfe3ff;transition:height .6s;pointer-events:none;z-index:2}`);
  const AN=['lion','elephant','giraffe','sheep','dove','camel','bear','monkey','deer','turtle'],MAX=12;
  let cards,sel,lock,miss,t,over,timer=0;
- root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" data-a="reset">Deal again</button></div><div class="banner" hidden></div><div class="ark"></div>`;
+ root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span></div><div class="banner" hidden></div><div class="ark"></div>`;
  const q=s=>root.querySelector(s);
  function draw(){
   q('.ark').innerHTML=cards.map((c,i)=>`<button type="button" data-a="flip" data-i="${i}" class="${c.done?'done':c.up?'up':''}" aria-label="Card ${i+1}">${c.done||c.up?DRAW.animal(c.a):'?'}</button>`).join('')+`<div class="water" style="height:${miss/MAX*100}%"></div>`;
@@ -34,6 +34,8 @@ REG[8]={mount(root,G){
    if(miss>=MAX)return finish(`The flood came. ${cards.filter(k=>!k.done).length/2} pairs were left outside.`);
    t=(t+1)%G.n;draw()},1200);
  }});
+ /* the host may hand the turn to any team */
+ G.setTurn=i=>{if(over||lock)return false;t=i;draw()};
  reset();
  this.stop=()=>clearTimeout(timer);
 },unmount(){this.stop&&this.stop()}};
