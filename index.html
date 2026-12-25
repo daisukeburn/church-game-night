@@ -248,7 +248,7 @@ canvas.play{width:100%;max-width:max(700px,calc((100vh - 240px)*1.78));border-ra
 <script>
 const GAMES=[
  ['Bible Quiz Showdown','Categories and point values, steals, and a final wager round.'],
- ['Journey Board Race','Unscramble a Bible name to roll the die, then race to the Promised Land.'],
+ ['Journey Board Race','Name the person or place from a clue to roll the die, then race to the Promised Land.'],
  ['Walls of Jericho','A tapping race. Hammer your buzzer to march seven laps, but stand still on the halt.'],
  ['Guess the Scene','Uneven pieces come off a hidden Bible scene. Fewer pieces, more points.'],
  ['Who Am I?','Clues appear one at a time. The fewer you need, the more you score.'],
@@ -265,7 +265,7 @@ const ARCHIVED=[5];
 /* How to play, shown when a game opens and from its How to play button. One list per game, in menu order. */
 const RULES=[
  ['Who starts: Team 1 picks the first tile. Each team chooses one speaker, and only the speaker\u2019s answer counts.','Teams take turns picking a tile. The category is on top and the tile shows its points.','The team may talk it over, then the speaker answers and the host taps that answer. A right answer wins the points.','If the answer is wrong, one other team may steal.','When every tile is used, play the Final round: each team agrees on a wager for one last question.','With "First to buzz in" on, the first team to buzz answers, and a right answer lets that team pick the next tile.'],
- ['Who starts: Team 1 goes first, then the teams take turns in order. Each team sends a different member forward every turn.','On your team\u2019s turn, a Bible name appears with its letters scrambled, and a hint. The team may help its member.','The member says the name. The host shows the answer and presses Yes or No.','A right answer rolls the die and the team\u2019s character walks that many spaces.','Green spaces send you forward and red spaces send you back. Names get harder as you near the end.','The first team to reach the Promised Land wins 500 points and the game ends.'],
+ ['Who starts: Team 1 goes first, then the teams take turns in order. Each team sends a different member forward every turn.','On your team\u2019s turn a clue about a Bible person or place appears. Only the number of letters is shown. The team may help its member.','The member says the name. The host shows the answer and presses Yes or No. A right answer rolls the die, and the team\u2019s character walks that many spaces.','Stuck? Ask the host to show the scrambled letters. A right answer then moves only half the roll, rounded up.','A wrong answer means your character stays put, and the next team plays.','Green spaces send you forward and red spaces send you back. The clues get harder as you near the end.','The first team to reach the Promised Land wins 500 points and the game ends.'],
  ['Who starts: all teams start together on the countdown. Each team picks one tapper, and the rest of the team shouts when to stop.','This is a race, with no questions. The tapper uses the team\u2019s phone, its key on the keyboard, or its MARCH button.','Tap as fast as you can. Ten taps is one lap.','When the screen says HALT, stop tapping. Every tap during a halt costs your team half a lap.','Seven laps bring your team\u2019s wall down. The first team to do it wins 500 points and the game ends.','The other teams score 50 for each lap they finished.'],
  ['Who starts: Team 1 goes first, then the teams take turns in order. Each team chooses one speaker.','A Bible scene is hidden under 32 small numbered pieces of uneven shape. The pieces are cut differently for every scene.','On your team\u2019s turn, agree on one piece to remove, then the speaker guesses the scene or passes.','A right guess scores 25 points for every piece still covered, so guess early.','A wrong guess or a pass gives the next team a turn.','With "First to buzz in" on, the host removes pieces and any team may buzz to guess.','The game is six scenes. The team with the most points from them wins.'],
  ['Who starts: Team 1 goes first, then the teams take turns in order. Each team chooses one speaker.','A Bible person is described by three clues, shown one at a time. The first clue is the hardest.','The team may talk it over. The speaker answers after the first clue for 300, the second for 200, or the third for 100.','On your team\u2019s turn, either answer or ask for the next clue. The host shows the answer and presses Correct or Wrong.','A wrong answer shows all the clues and gives the next team one try for 100.','With "First to buzz in" on, a new clue appears every 8 seconds and the first team to buzz answers.','The game is eight people. The team with the most points wins.'],
@@ -408,7 +408,7 @@ const TIER={1:EXTRA,2:MID,3:HARD};
 const LEVEL=['','Level 1: warm-up','Level 2: harder','Level 3: expert'],LCOL=['','var(--ok)','#ff9f1c','var(--bad)'];
 const REG={0:{}};
 let S,Q=null,F=null,A=null,ac=null,cur=null,deck={1:[],2:[],3:[]},rdeck={},kinds=[];
-const KIND={emoji:'Emoji riddle',verse:'Finish the verse',who:'Who am I?',ana:'Unscramble the name'};
+const KIND={emoji:'Emoji riddle',verse:'Finish the verse',who:'Who am I?',ana:'Name from the clue'};
 const testament=ref=>/^(Matthew|Mark|Luke|John|Acts)\b/.test(ref)?'New Testament':'Old Testament';
 function scramble(w){let s=w;for(let k=0;k<20&&s===w;k++)s=G.shuffle(w.split('')).join('');return s}
 
@@ -560,10 +560,10 @@ function drawOpen(){
  if(k==='verse')T.textContent=it[0];
  else if(k==='emoji')T.innerHTML=`${esc(it[0])}<small class="tst">${testament(it[2])}. Name the story.</small>`;
  else if(k==='who')T.innerHTML=it[0].slice(0,A.shown).map((c,i)=>`<span class="clue">${i+1}. ${esc(c)}</span>`).join('');
- else T.innerHTML=`<span class="clue">${esc(it[1])}</span><span class="scr">${esc(A.scr.split('').join(' '))}</span>`;
+ else T.innerHTML=`<span class="clue">${esc(it[1])}</span>`+(A.help||A.rev?`<span class="scr">${esc(A.scr.split('').join(' '))}</span>`:`<span class="scr" style="color:var(--mute)">${it[0].length} letters</span>`);
  $('opts').innerHTML=A.rev?`<div class="opt right"><span>\u2713</span><div>${esc(ans)}<small class="ref">${esc(it[2])}</small></div></div>`:'';
  $('after').innerHTML=A.rev?`<span class="msg">Did ${esc(S.teams[A.team].name)} get it?</span><button type="button" class="gold" data-ajudge="1">Yes, correct</button><button type="button" data-ajudge="0">No</button>`
-  :`<span class="msg" style="font-weight:400;color:var(--mute);font-size:17px">The team answers out loud.</span>${k==='who'&&A.shown<it[0].length?'<button type="button" data-aclue>Next clue</button>':''}<button type="button" data-clock>Start 20 second clock</button><button type="button" class="gold" data-areveal>Show the answer</button>`;
+  :`<span class="msg" style="font-weight:400;color:var(--mute);font-size:17px">The team answers out loud.</span>${k==='who'&&A.shown<it[0].length?'<button type="button" data-aclue>Next clue</button>':''}${k==='ana'&&!A.help?'<button type="button" data-ahelp>Show the letters (half move)</button>':''}<button type="button" data-clock>Start 20 second clock</button><button type="button" class="gold" data-areveal>Show the answer</button>`;
 }
 function drawA(){
  if(A.kind!=='mc')return drawOpen();
@@ -703,7 +703,8 @@ document.addEventListener('click',e=>{
  else if(d.aopt!==undefined){if(A&&!A.done){A.pick=+d.aopt;A.ok=A.pick===A.q[2];A.done=true;$('clock').className='';(A.ok?good:bad)();drawA()}}
  else if('areveal' in d){$('clock').className='';if(A.kind!=='mc')A.rev=true;else A.done=true;drawA()}
  else if('aclue' in d){A.shown++;drawA()}
- else if(d.ajudge!==undefined){const a=A;a.ok=d.ajudge==='1';A=null;$('overlay').hidden=true;$('qText').className='';(a.ok?good:bad)();a.cb(a.ok)}
+ else if('ahelp' in d){A.help=true;drawA()}
+ else if(d.ajudge!==undefined){const a=A;a.ok=d.ajudge==='1';A=null;$('overlay').hidden=true;$('qText').className='';(a.ok?good:bad)();a.cb(a.ok,!!a.help)}
  else if('adone' in d){const a=A;A=null;$('overlay').hidden=true;a.cb(a.ok,a.q)}
  else if(d.c!==undefined)openQ(+d.c,+d.r)
  else if(d.opt!==undefined)pick(+d.opt)
