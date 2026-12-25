@@ -278,7 +278,8 @@ const GAMES=[
  ['Ark Memory Match','Pair up the animals before the flood water rises.'],
  ['Bible Charades Spinner','Spin, act it out, and beat the timer.'],
  ['Tower of Babel Stack','Take turns dropping blocks that shrink and speed up. Do not topple it.'],
- ['Verse Builder','The words of a verse are shuffled. Tap them back into order against the clock.']
+ ['Verse Builder','The words of a verse are shuffled. Tap them back into order against the clock.'],
+ ['True or Twisted','Is the verse the exact King James wording, or has one word been quietly changed?']
 ];
 /* Archived games stay in the program but are left off the menu. 2 is Walls of Jericho, 5 is David vs Goliath, 7 is Daniel in the Lions\u2019 Den, 10 is Tower of Babel Stack. */
 const ARCHIVED=[2,5,7,10];
@@ -295,7 +296,8 @@ const RULES=[
  ['Who starts: Team 1 flips first. Send a different member to the screen every turn.','On your team\u2019s turn, the member flips two cards. The team may call out where the animals are.','A matching pair of animals scores 100 and your team goes again.','A miss turns the cards back, raises the flood by one, and passes the turn to the next team.','The game ends when every pair is found, or after 12 misses when the flood comes.'],
  ['Who starts: Team 1 acts first, then the teams take turns in order. Send a different actor every turn.','The actor spins the wheel for a category.','Everyone else closes their eyes. The actor presses and holds the button to see what to act.','Start the clock. The actor acts it out with no words and no sounds, and only the actor\u2019s own team may guess.','When the team says it, the actor calls out "Yes!" and the host presses Got it. If that happens before time runs out, the team scores 200.','The time gets shorter each round, from 60 seconds down to 30.','Every team gets three turns. The team with the most points wins.'],
  ['Who starts: Team 1 drops the first block, then the teams take turns in order. Send a different member every turn.','There are no questions here, only timing. The team may call out when to drop.','A block slides from side to side. Press Drop the block when it is over the tower.','Every block that stays on scores 50.','Blocks get narrower and faster as the tower grows.','If the middle of your block lands past the edge of the block below, the tower falls, every other team gets 200, and the game ends.'],
- ['Who starts: Team 1 builds first, then the teams take turns in order. Send a different member to the screen every turn.','On your team\u2019s turn, the words of a Bible verse appear in a shuffled pile. The team may call out the next word.','The member taps the words in the right order to build the verse. The clock is running.','A wrong word costs 3 seconds.','Finishing scores 100 plus 10 for every second left. Running out of time scores 10 for each word placed.','Verses get longer each round. Every team gets three turns, and the team with the most points wins.']
+ ['Who starts: Team 1 builds first, then the teams take turns in order. Send a different member to the screen every turn.','On your team\u2019s turn, the words of a Bible verse appear in a shuffled pile. The team may call out the next word.','The member taps the words in the right order to build the verse. The clock is running.','A wrong word costs 3 seconds.','Finishing scores 100 plus 10 for every second left. Running out of time scores 10 for each word placed.','Verses get longer each round. Every team gets three turns, and the team with the most points wins.'],
+ ['Who starts: Team 1 goes first, then the teams take turns in order. Each team chooses one speaker, and the team may talk it over.','A verse appears with its reference. Some are the exact King James wording. Others have been quietly twisted: a word changed, two words swapped, or a phrase left out.','Your team has 40 seconds. The speaker says Exact or Twisted, and the host presses that button.','A right call on an exact verse scores 200.','A right call on a twisted verse scores 100, and then the team taps the word that was changed for 200 more.','A wrong call or running out of time scores nothing.','Right calls in a row build a streak: each one after the first adds 50 more, up to 200.','The game then shows the true King James wording, so the host does not need to know it.','Every team gets five verses, and they get harder. The team with the most points wins.']
 ];
 /* pick is true when the card opens with the game: the host then chooses which team starts. Opened later from How to play, it only shows the rules. */
 let FIRST=0,jepT=0;
@@ -304,7 +306,7 @@ function showRules(i,pick){clearTimeout(jepT);$('rulesList').hidden=false;$('rul
  const ask=pick&&i!==7;$('rulesStart').innerHTML=ask?'<b>Which team starts?</b>'+S.teams.slice(0,S.n).map((t,k)=>`<button type="button" data-first="${k}" style="--c:var(--t${k})">${esc(t.name)}</button>`).join('')+'<button type="button" data-jep>Jack en poy</button>':'';
  document.querySelector('[data-rulesok]').hidden=ask;$('rules').hidden=false}
 const GLASS=['#ff5a5f','#2f9bff','#ff9f1c','#22b86b','#8b5cf6'];
-const CARD=['#ff5a5f','#ff9f1c','#e8a04a','#8b5cf6','#22b86b','#2f9bff','#10b3a3','#f2542d','#7a5cff','#ec4899','#f59e0b','#0ea5e9'];
+const CARD=['#ff5a5f','#ff9f1c','#e8a04a','#8b5cf6','#22b86b','#2f9bff','#10b3a3','#f2542d','#7a5cff','#ec4899','#f59e0b','#0ea5e9','#d6336c'];
 /* Generated artwork is listed here once it is added: ART.cards[i] is the menu picture for game i+1. */
 const ART={cards:[]};
 const CONF=['#ff5a5f','#ffcf33','#22b86b','#2f9bff','#8b5cf6'];
@@ -819,20 +821,21 @@ function start(d){
  show(fromHash()||S.view||'hub');
 }
 </script>
-<script src="games/qrcode.js?v=1798191302"></script>
-<script src="games/riddles.js?v=1798191302"></script>
-<script src="games/art.js?v=1798191302"></script>
-<script src="games/journey.js?v=1798191302"></script>
-<script src="games/jericho.js?v=1798191302"></script>
-<script src="games/scene.js?v=1798191302"></script>
-<script src="games/whoami.js?v=1798191302"></script>
-<script src="games/goliath.js?v=1798191302"></script>
-<script src="games/emoji.js?v=1798191302"></script>
-<script src="games/lions.js?v=1798191302"></script>
-<script src="games/memory.js?v=1798191302"></script>
-<script src="games/charades.js?v=1798191302"></script>
-<script src="games/babel.js?v=1798191302"></script>
-<script src="games/verse.js?v=1798191302"></script>
+<script src="games/qrcode.js?v=1798199863"></script>
+<script src="games/riddles.js?v=1798199863"></script>
+<script src="games/art.js?v=1798199863"></script>
+<script src="games/journey.js?v=1798199863"></script>
+<script src="games/jericho.js?v=1798199863"></script>
+<script src="games/scene.js?v=1798199863"></script>
+<script src="games/whoami.js?v=1798199863"></script>
+<script src="games/goliath.js?v=1798199863"></script>
+<script src="games/emoji.js?v=1798199863"></script>
+<script src="games/lions.js?v=1798199863"></script>
+<script src="games/memory.js?v=1798199863"></script>
+<script src="games/charades.js?v=1798199863"></script>
+<script src="games/babel.js?v=1798199863"></script>
+<script src="games/verse.js?v=1798199863"></script>
+<script src="games/truth.js?v=1798199863"></script>
 <script>
 window.claude?.hot?.snapshot?.(()=>S);
 const PM=/^#buzzer(?:-([1-4]))?$/.exec(location.hash)||(/^[1-4]$/.test(QS.get('team')||'')?[0,QS.get('team')]:QS.has('buzzer')?[0,0]:null);
