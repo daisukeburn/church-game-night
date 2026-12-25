@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Church game night</title>
+<meta name="claude:search" content="A game hub for church fellowship and youth nights, shown on a projector or TV. A host sets up two to four teams, picks a game from a menu of twelve Bible games, and runs it with a shared scoreboard. The games include a Bible quiz board with a final wager round, a board race, emoji riddles, a slingshot game, memory match, charades, a name race and a block stacking tower, on a dark blue stage. Also called a Bible trivia game show or Bible Jeopardy style quiz.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* Plan: bright cartoon. Sky-blue page, white cards with thick navy outlines and hard drop shadows, sunny yellow for the main action. Chunky rounded type for a projector. */
+:root{color-scheme:light;--night:#bfe6ff;--panel:#ffffff;--line:#1d2a4d;--gold:#ffcf33;--hot:#f2542d;--ink:#1d2a4d;--mute:#55628a;--soft:#eef6ff;
+--ok:#14964a;--bad:#e8384f;--t0:#ff5a5f;--t1:#10b3a3;--t2:#ff9f1c;--t3:#8b5cf6;
+--display:"Lilita One","Arial Rounded MT Bold","Arial Black",sans-serif;--body:"Nunito",system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:600 18px/1.45 var(--body);display:flex;flex-direction:column;background:radial-gradient(90px 46px at 12% 16%,#fff 98%,transparent),radial-gradient(70px 38px at 17% 13%,#fff 98%,transparent),radial-gradient(110px 50px at 82% 22%,#fff 98%,transparent),radial-gradient(70px 40px at 76% 19%,#fff 98%,transparent),linear-gradient(#6fc3ff,#c4eaff 55%,#e6f8d0) fixed;background-color:var(--night)}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.01em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:14px;background:var(--panel);padding:.5em 1em;font-weight:800;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:4px solid var(--hot);outline-offset:2px}
+.gold{background:var(--gold)}
+[hidden]{display:none!important}
+@media (min-width:1500px){body{font-size:21px}main #games{grid-template-columns:repeat(4,1fr);gap:26px}.game .gt{font-size:27px}.game .gp{font-size:18px}button{padding:.55em 1.2em}}
+@media (min-width:2300px){body{font-size:28px}.game .gt{font-size:36px}.game .gp{font-size:24px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#fx{display:none}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:10px 20px;border-bottom:4px solid var(--ink);background:#fff}
+header h1{font-size:clamp(22px,2.6vw,34px);line-height:1}
+header h1 span{background:linear-gradient(transparent 55%,var(--gold) 55%)}
+header h1 small{display:block;font:800 13px var(--body);color:var(--hot);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
+#scores{display:flex;flex-wrap:wrap;gap:12px;flex:1;justify-content:flex-end}
+.team{display:flex;align-items:center;gap:10px;padding:5px 10px 5px 12px;border-radius:16px;background:color-mix(in srgb,var(--c) 14%,#fff);border:3px solid var(--ink);box-shadow:0 4px 0 var(--c);transition:transform .2s}
+.team.turn{transform:translateY(-3px) scale(1.06);background:var(--c);color:#fff}
+.team.turn .pts{color:#fff}
+.team b{font-weight:900}
+.team .pts{font:400 28px var(--display);color:var(--ink);min-width:3.2ch;text-align:right;font-variant-numeric:tabular-nums}
+.team .won{font:400 20px var(--display);background:var(--gold);color:var(--ink);border:2px solid var(--ink);border-radius:99px;padding:0 9px;white-space:nowrap}
+.team .pts.bump{animation:bump .5s cubic-bezier(.2,1.8,.4,1)}
+@keyframes bump{from{transform:scale(1.7) rotate(-6deg)}}
+.team button{padding:0;width:28px;height:28px;border-radius:50%;line-height:1;box-shadow:0 2px 0 var(--ink);color:var(--ink);border-width:2px}
+.team .tag{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.08em}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+#fx i{position:absolute;top:32%;width:12px;height:18px;border-radius:3px;animation:conf 1.7s ease-out forwards}
+@keyframes conf{to{transform:translate(var(--x),72vh) rotate(var(--r));opacity:0}}
+</style>
+<header>
+  <h1><small>Fellowship edition</small><span>Church game night</span></h1>
+  <div id="scores" aria-live="polite"></div>
+</header>
+
+<style>
+main{flex:1;overflow:auto;padding:20px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.bar h2{font-size:clamp(28px,3.6vw,46px);margin-right:auto;color:var(--gold);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink)}
+#setup{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:14px 16px;background:#fff;border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);border-radius:20px;margin-bottom:24px}
+#setup label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:900;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+#setup input,#setup select{background:var(--soft);border:3px solid var(--ink);border-radius:10px;padding:.4em .6em;font-size:17px;font-weight:800;width:11em;color:var(--ink)}
+#setup select{width:6em}
+#setup input{border-left:12px solid var(--c)}
+#setup #buzzMode{width:10em}
+#buzzPanel{background:#fff;border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);border-radius:20px;padding:12px 16px;margin:-8px 0 24px}
+#buzzPanel summary{cursor:pointer;font:400 22px var(--display)}
+#buzzGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:14px 0}
+.bz{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px;border-radius:16px;border:3px solid var(--ink);background:color-mix(in srgb,var(--c) 16%,#fff);text-align:center;transition:transform .15s}
+.bz.buzzed{transform:scale(1.06);background:var(--c);color:#fff}
+.bz .qr{width:min(100%,190px);aspect-ratio:1;background:#fff;border-radius:10px;border:3px solid var(--ink);padding:6px}
+.bz .qr svg{width:100%;height:100%;display:block}
+.bz b{font:400 22px var(--display)}
+.bz kbd{font:900 20px var(--body);background:#fff;color:var(--ink);border:3px solid var(--ink);border-bottom-width:6px;border-radius:8px;padding:0 12px}
+.bz small{font-weight:800}
+#buzzPanel p{margin:6px 0;color:var(--mute);font-size:16px;max-width:75ch}
+#buzzTest{font:400 clamp(22px,3vw,38px) var(--display);min-height:1.4em}
+.team.buzzed{animation:bump .5s cubic-bezier(.2,1.8,.4,1);background:var(--c);color:#fff}
+body.phone header,body.phone main{display:none}
+#phone{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px;align-items:stretch;justify-content:center}
+#phone .pstat{text-align:center;font-weight:900;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px}
+#pbuzz{flex:1;max-height:70vh;border-radius:36px;border-width:8px;background:var(--c);color:#fff;box-shadow:0 14px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#pbuzz span{font:900 26px var(--body)}
+#pbuzz b{font:400 clamp(70px,24vw,170px)/1 var(--display);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:0 8px 0 var(--ink)}
+#pbuzz.hit{transform:translateY(10px);box-shadow:0 4px 0 var(--ink);filter:brightness(1.25)}
+#phone .pick{display:grid;gap:14px}
+#phone .pick button{font:400 34px var(--display);padding:.7em;background:var(--c);color:#fff}
+#games{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px;list-style:none;margin:0;padding:0 0 10px}
+#games li{display:flex}
+.game{flex:1;display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;border-radius:22px;border-width:4px;box-shadow:0 7px 0 var(--ink);animation:rise .5s var(--d) backwards cubic-bezier(.2,1.5,.4,1)}
+.game:hover:not(:disabled){transform:translateY(-6px) rotate(-1.2deg);box-shadow:0 12px 0 var(--ink)}
+@keyframes rise{from{transform:translateY(30px) scale(.9)}}
+.game .art{position:relative;aspect-ratio:3/2;display:grid;place-items:center;border-bottom:4px solid var(--ink);overflow:hidden;background:radial-gradient(circle at 20% 25%,rgba(255,255,255,.35) 0 14%,transparent 15%),radial-gradient(circle at 78% 70%,rgba(255,255,255,.22) 0 22%,transparent 23%),var(--k)}
+.game .art img,.game .art svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.game:hover:not(:disabled) .art svg{transform:scale(1.06)}
+.game .art svg{transition:transform .3s}
+.game .num{font:400 clamp(70px,8vw,110px)/1 var(--display);color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink)}
+.game .badge{position:absolute;left:10px;top:10px;z-index:1;min-width:34px;height:34px;padding:0 8px;border-radius:99px;background:#fff;border:3px solid var(--ink);display:grid;place-items:center;font:400 18px var(--display)}
+.game .txt{display:flex;flex-direction:column;gap:3px;padding:12px 14px 6px;flex:1}
+.game .gt{font:400 22px/1.1 var(--display)}
+.game .gp{font-weight:600;color:var(--mute);font-size:15.5px;line-height:1.3}
+.game .chip{align-self:flex-start;margin:6px 14px 14px;font-size:14px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:4px 16px;border-radius:99px;border:3px solid var(--ink);background:var(--gold)}
+.game:disabled{cursor:default;opacity:.6}
+</style>
+<main>
+<section id="hub">
+  <div class="bar"><h2>Pick a game</h2></div>
+  <div id="setup">
+    <label for="teamCount">Teams
+      <select id="teamCount"><option>2</option><option>3</option><option>4</option></select>
+    </label>
+    <span id="names" style="display:contents"></span>
+    <label for="buzzMode">Who answers
+      <select id="buzzMode"><option value="0">Teams take turns</option><option value="1">First to buzz in</option></select>
+    </label>
+    <button id="resetScores" type="button">Reset scores and wins</button>
+    <button id="finale" type="button" class="gold">Show final scores</button>
+  </div>
+  <details id="buzzPanel">
+    <summary>Buzzers: connect a phone or use the keyboard</summary>
+    <div id="buzzGrid"></div>
+    <p id="buzzHow">Phone: scan the team's code. The phone must be signed in to Claude with an account you have invited to this page, otherwise it cannot connect. Keyboard: press the team's key on this computer. Walls of Jericho always uses the buzzers. Bible Quiz Showdown, Guess the Scene, Emoji Bible Riddles and Who Am I? use them when "First to buzz in" is chosen.</p>
+    <div id="buzzTest" aria-live="polite">Press a buzzer to test it.</div>
+    <p><a href="#buzzer" id="asPhone">Use this device as a buzzer</a></p>
+  </details>
+  <ol id="games"></ol>
+</section>
+
+<style>
+#board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.cat{display:grid;place-items:center;text-align:center;padding:10px 6px;min-height:3.2em;font:400 clamp(13px,1.7vw,22px)/1.15 var(--display);border-radius:14px;background:#fff;border:3px solid var(--ink);border-bottom:8px solid var(--g)}
+.tile{font:400 clamp(26px,4.4vw,58px)/1 var(--display);padding:clamp(12px,2.6vh,30px) 0;border-radius:16px;color:#fff;background:var(--g);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink);box-shadow:0 6px 0 var(--ink),inset 0 6px 0 rgba(255,255,255,.3)}
+.tile:hover:not(:disabled){transform:translateY(-4px) rotate(-2deg);box-shadow:0 10px 0 var(--ink),inset 0 6px 0 rgba(255,255,255,.3)}
+.tile:disabled{background:#d6e4f5;color:#b9cae2;-webkit-text-stroke:0;text-shadow:none;box-shadow:none;cursor:default;border-color:#b9cae2}
+#turnNote{font-weight:900;font-size:20px;background:#fff;border:3px solid var(--ink);border-radius:99px;padding:.15em .9em}
+#turnNote i{font-style:normal;color:var(--c)}
+#overlay{position:fixed;inset:0;background:rgba(29,42,77,.72);display:grid;place-items:center;padding:20px;overflow:auto;z-index:5}
+#card{width:min(1100px,100%);background:#fff;border:5px solid var(--ink);box-shadow:0 10px 0 var(--ink);border-radius:26px;padding:clamp(18px,3vw,36px);display:flex;flex-direction:column;gap:18px;animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+#card.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-12px) rotate(-1deg)}50%{transform:translateX(10px) rotate(1deg)}75%{transform:translateX(-6px)}}
+#card .meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:15px}
+#card .meta span{background:var(--g,var(--hot));color:#fff;padding:3px 14px;border-radius:99px;border:3px solid var(--ink)}
+#card .meta span:empty{display:none}
+#card .meta .who{margin-left:auto;background:var(--c)}
+#card h3{font-size:clamp(24px,3.6vw,46px);line-height:1.15}
+#qText.big{font-size:clamp(60px,11vw,160px);letter-spacing:.06em;line-height:1.2;text-align:center}
+#qText .clue{display:block;margin:.2em 0}
+#qText .tst{display:block;font:800 clamp(16px,1.6vw,22px) var(--body);letter-spacing:0;color:var(--mute);margin-top:.4em}
+#qText .scr{display:block;font-size:1.5em;letter-spacing:.14em;color:var(--hot);margin-top:.2em}
+#opts small.ref{color:var(--mute);font-size:.6em;margin-left:.6em}
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;font-size:clamp(18px,2.2vw,28px);padding:.55em .8em;background:var(--soft)}
+.opt span{font-family:var(--display);color:#fff;background:var(--hot);border:3px solid var(--ink);border-radius:50%;width:1.7em;height:1.7em;display:grid;place-items:center;flex:none}
+.opt.right{background:#c5f5d6;border-color:var(--ok);box-shadow:0 4px 0 var(--ok)}
+.opt.right span{background:var(--ok)}
+.opt.wrong{background:#ffd9de;opacity:.75}
+.opt:disabled{cursor:default}
+#after{display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-height:48px}
+#after .msg{font-weight:900;font-size:22px;margin-right:auto}
+#after .ref{color:var(--mute);font-weight:700;font-size:17px}
+#clock{height:14px;border-radius:9px;background:var(--soft);border:3px solid var(--ink);overflow:hidden}
+#clock div{height:100%;width:100%;background:var(--gold);transform-origin:left}
+#clock.run div{animation:drain 20s linear forwards}
+@keyframes drain{to{transform:scaleX(0);background:var(--bad)}}
+#final{background:#fff;border:5px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:26px;padding:clamp(18px,3vw,32px);display:flex;flex-direction:column;gap:18px;max-width:1100px}
+#final h3{font-size:clamp(22px,3.2vw,40px)}
+#wagers{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.wager{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:var(--soft);border:3px solid var(--ink);border-left:12px solid var(--c)}
+.wager input{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:.35em .6em;font-size:22px;font-weight:800;width:100%;color:var(--ink)}
+.wager .rw{display:flex;gap:8px}
+.wager .rw button{flex:1}
+.wager .rw .on.r{background:#c5f5d6;border-color:var(--ok)}
+.wager .rw .on.w{background:#ffd9de;border-color:var(--bad)}
+#winner,.banner{align-self:flex-start;font:400 clamp(28px,5vw,62px)/1.1 var(--display);color:var(--ink);background:var(--gold);border:5px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:24px;padding:.2em .6em;transform:rotate(-1.5deg);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:.2}}
+#rules{position:fixed;inset:0;background:rgba(29,42,77,.72);display:grid;place-items:center;padding:20px;overflow:auto;z-index:7}
+#rulesCard{width:min(1000px,100%);background:#fff;border:5px solid var(--ink);box-shadow:0 10px 0 var(--ink);border-radius:26px;padding:clamp(16px,2.6vw,32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(14px,2.4vw,30px);align-items:start;animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+#rulesPic{aspect-ratio:3/2;border:4px solid var(--ink);border-radius:18px;overflow:hidden}
+#rulesCard h3{font-size:clamp(26px,3.4vw,44px);margin-bottom:.3em}
+#rulesCard ol{margin:0 0 16px;padding-left:1.3em;display:flex;flex-direction:column;gap:.45em;font-size:clamp(17px,1.7vw,24px);line-height:1.3}
+#rulesCard ol li::marker{font-family:var(--display);color:var(--hot)}
+#rulesCard button{font-size:clamp(18px,1.8vw,26px)}
+@media (max-width:700px){#rulesCard{grid-template-columns:1fr}}
+#end{position:fixed;inset:0;background:rgba(29,42,77,.78);display:grid;place-items:center;padding:20px;overflow:auto;z-index:8}
+#endCard{width:min(820px,100%);background:#fff;border:5px solid var(--ink);box-shadow:0 10px 0 var(--ink);border-radius:26px;padding:clamp(18px,3vw,36px);display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+#endCard small{font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:var(--hot)}
+#endCard h3{font-size:clamp(30px,5vw,64px);line-height:1.05;background:linear-gradient(transparent 60%,var(--gold) 60%)}
+#endRows{display:grid;gap:10px;width:100%}
+.erow{display:grid;grid-template-columns:auto 1fr auto auto;gap:14px;align-items:center;padding:8px 16px;border:3px solid var(--ink);border-radius:16px;border-left:14px solid var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);font-weight:900;font-size:clamp(18px,2vw,26px);text-align:left}
+.erow i{font:400 1.2em var(--display);font-style:normal;color:var(--mute)}
+.erow.top{background:var(--c);color:#fff}.erow.top i{color:#fff}
+.erow span{font-variant-numeric:tabular-nums}
+.erow em{font-style:normal;font:400 1.3em var(--display)}
+#endCard .gbar{justify-content:center}
+#endCard button{font-size:clamp(17px,1.7vw,24px)}
+#stageRoot{display:flex;flex-direction:column;gap:16px}
+.gbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.note{font-weight:900;font-size:21px;margin-right:auto;background:#fff;border:3px solid var(--ink);border-radius:99px;padding:.15em .9em}
+.note i,.who{font-style:normal;color:var(--c);margin-right:.25em}
+.log{color:var(--ink);font-size:18px;font-weight:800}
+canvas.play{width:100%;max-width:max(700px,calc((100vh - 240px)*1.78));border-radius:22px;border:5px solid var(--ink);box-shadow:0 8px 0 var(--ink);background:#bfe6ff;touch-action:none;display:block}
+.names{display:flex;flex-direction:column;gap:6px;max-width:520px;font-size:14px;font-weight:800;color:var(--ink)}
+.names textarea{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px;font:inherit;font-size:18px;color:var(--ink);min-height:9em}
+/* the play areas of each game share the cartoon outline */
+#stageRoot .jr,#stageRoot .jw section,#stageRoot .sc,#stageRoot .rc,#stageRoot .sea,#stageRoot .den,#stageRoot .ark,#stageRoot .rs{border:5px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:22px}
+#stageRoot .jr{padding:12px;background:#f4e2b0}
+#stageRoot .sc{width:min(100%,max(640px,calc((100vh - 250px)*1.5)))}
+#stageRoot .ark{max-width:max(640px,calc((100vh - 250px)*1.6))}
+#stageRoot .rc{color:var(--ink);padding:0}
+#stageRoot .rc .rn.win{color:var(--hot)}
+#stageRoot .chcard .secret{color:var(--hot)}
+#stageRoot .fq{background:#fff;border:4px solid var(--ink);border-radius:18px;padding:.3em .6em}
+#stageRoot .chcard{background:#fff;border:5px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:22px;padding:18px}
+</style>
+<section id="quiz" hidden>
+  <div class="bar">
+    <h2>Bible Quiz Showdown</h2>
+    <span id="turnNote"></span>
+    <button type="button" data-rules>How to play</button>
+    <button id="toFinal" type="button">Final round</button>
+    <button id="newGame" type="button">New game</button>
+    <button id="toHub" type="button">All games</button>
+  </div>
+  <div id="board"></div>
+  <div id="final" hidden></div>
+</section>
+<section id="stage" hidden>
+  <div class="bar"><h2 id="stageTitle"></h2><button type="button" data-rules>How to play</button><button type="button" data-go="hub">All games</button></div>
+  <div id="stageRoot"></div>
+</section>
+</main>
+
+<section id="phone" hidden></section>
+<div id="end" hidden><div id="endCard" role="dialog" aria-modal="true" aria-labelledby="endHead"><small id="endSub"></small><h3 id="endHead"></h3><div id="endRows"></div><div class="gbar" id="endBtns"></div></div></div>
+<div id="rules" hidden><div id="rulesCard" role="dialog" aria-modal="true" aria-labelledby="rulesTitle"><div id="rulesPic"></div><div><h3 id="rulesTitle"></h3><ol id="rulesList"></ol><button type="button" class="gold" data-rulesok>Let’s play</button></div></div></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="overlay" hidden>
+  <div id="card" role="dialog" aria-modal="true" aria-labelledby="qText">
+    <div class="meta"><span id="qCat"></span><span id="qVal"></span><span class="who" id="qWho"></span></div>
+    <h3 id="qText"></h3>
+    <div id="clock"><div></div></div>
+    <div id="opts"></div>
+    <div id="after"></div>
+  </div>
+</div>
+
+<script>
+const GAMES=[
+ ['Bible Quiz Showdown','Categories and point values, steals, and a final wager round.'],
+ ['Journey Board Race','Unscramble a Bible name to roll the die, then race to the Promised Land.'],
+ ['Walls of Jericho','A tapping race. Hammer your buzzer to march seven laps, but stand still on the halt.'],
+ ['Guess the Scene','Tiles come off a hidden Bible scene. Fewer tiles, more points.'],
+ ['Who Am I?','Clues appear one at a time. The fewer you need, the more you score.'],
+ ['David vs Goliath','Take turns with the sling. Get past the shield and hit the forehead.'],
+ ['Emoji Bible Riddles','Read the emoji and name the Bible story. The fastest answer scores most.'],
+ ['Daniel in the Lions\u2019 Den','Everyone plays at once. A wrong answer wakes a lion.'],
+ ['Ark Memory Match','Pair up the animals before the flood water rises.'],
+ ['Bible Charades Spinner','Spin, act it out, and beat the timer.'],
+ ['Tower of Babel Stack','Take turns dropping blocks that shrink and speed up. Do not topple it.'],
+ ['Verse Builder','The words of a verse are shuffled. Tap them back into order against the clock.']
+];
+/* How to play, shown when a game opens and from its How to play button. One list per game, in menu order. */
+const RULES=[
+ ['Teams take turns picking a tile. The category is on top and the tile shows its points.','The host taps the answer the team gives. A right answer wins the points.','If the answer is wrong, one other team may steal.','When every tile is used, play the Final round: each team wagers points on one last question.','With "First to buzz in" on, the first team to buzz answers, and a right answer lets that team pick the next tile.'],
+ ['On your turn, a Bible name appears with its letters scrambled, and a hint. Say the name.','The host shows the answer and presses Yes or No.','A right answer rolls the die and your token moves that many spaces.','Green spaces send you forward and red spaces send you back. Names get harder as you near the end.','The first team to reach the Promised Land wins 500 points and the game ends.'],
+ ['This is a race, with no questions. Every team marches at the same time.','Tap your buzzer as fast as you can: your phone, your key on the keyboard, or your MARCH button. Ten taps is one lap.','When the screen says HALT, stop tapping. Every tap during a halt costs you half a lap.','Seven laps bring your wall down. The first team to do it wins 500 points and the game ends.','The other teams score 50 for each lap they finished.'],
+ ['A Bible scene is hidden under 16 numbered tiles.','On your turn, pick one tile to remove, then guess the scene or pass.','A right guess scores 50 points for every tile still covered, so guess early.','A wrong guess or a pass gives the next team a turn.','With "First to buzz in" on, the host removes tiles and any team may buzz to guess.','The game is six scenes. The team with the most points from them wins.'],
+ ['A Bible person is described by three clues, shown one at a time. The first clue is the hardest.','Answer after the first clue for 300, after the second for 200, or after the third for 100.','On your turn, either answer or press Next clue. The host presses Correct or Wrong.','A wrong answer shows all the clues and gives the other team one try for 100.','With "First to buzz in" on, a new clue appears every 8 seconds and the first team to buzz answers.','The game is eight people. The team with the most points wins.'],
+ ['Teams take turns. There are no questions here, only aim.','Press on the sling, drag back and let go. Pull further for more power.','Only the head scores: the forehead is 300 and knocks him down, the face is 100.','His shield, helmet and armour stop the stone. Time the shot around the moving shield, or lob it over.','He paces faster after every hit, and wind starts after two hits.','The game ends when Goliath has fallen three times, or when every team has had five shots.'],
+ ['Three emoji stand for a Bible story. Say what the story is.','A fast answer scores more: 300 in the first 10 seconds, then 200, then 100.','A hint names the book of the Bible and costs 100.','The host presses Correct or Wrong. After a wrong answer the other team may steal for 100.','With "First to buzz in" on, the first team to buzz answers, and a wrong answer locks that team out of the riddle.','The game is ten riddles. The team with the most points from them wins.'],
+ ['Type every player\u2019s name in the box, one per line. Everyone starts in the den.','Each round shows one question. Everyone answers at the same time by holding up A, B, C or D.','The host shows the answer, then taps every player who got it wrong. A lion takes them out.','Questions get harder each round.','The last one standing wins and the game ends. No team points here.'],
+ ['On your turn, flip two cards.','A matching pair of animals scores 100 and you go again.','A miss turns the cards back, raises the flood by one, and passes the turn.','The game ends when every pair is found, or after 12 misses when the flood comes.'],
+ ['Send one actor to the screen and spin the wheel for a category.','Everyone else closes their eyes. The actor presses and holds the button to see what to act.','Start the clock. The actor acts it out with no words and no sounds.','If the team guesses before time runs out, it scores 200.','The time gets shorter each round, from 60 seconds down to 30.','Every team gets three turns. The team with the most points wins.'],
+ ['Teams take turns. There are no questions here, only timing.','A block slides from side to side. Press Drop the block when it is over the tower.','Every block that stays on scores 50.','Blocks get narrower and faster as the tower grows.','If the middle of your block lands past the edge of the block below, the tower falls, every other team gets 200, and the game ends.'],
+ ['On your turn, the words of a Bible verse appear in a shuffled pile.','Tap the words in the right order to build the verse. The clock is running.','A wrong word costs 3 seconds.','Finishing scores 100 plus 10 for every second left. Running out of time scores 10 for each word placed.','Verses get longer each round. Every team gets three turns, and the team with the most points wins.']
+];
+function showRules(i){$('rulesTitle').textContent='How to play '+GAMES[i][0];$('rulesPic').innerHTML=window.DRAW?DRAW.pic(DRAW.cards[i]):'';$('rulesList').innerHTML=RULES[i].map(r=>`<li>${esc(r)}</li>`).join('');$('rules').hidden=false}
+const GLASS=['#ff5a5f','#2f9bff','#ff9f1c','#22b86b','#8b5cf6'];
+const CARD=['#ff5a5f','#ff9f1c','#e8a04a','#8b5cf6','#22b86b','#2f9bff','#10b3a3','#f2542d','#7a5cff','#ec4899','#f59e0b','#0ea5e9'];
+/* Generated artwork is listed here once it is added: ART.cards[i] is the menu picture for game i+1. */
+const ART={cards:[]};
+const CONF=['#ff5a5f','#ffcf33','#22b86b','#2f9bff','#8b5cf6'];
+function party(n=40){const box=$('fx');if(!box)return;for(let i=0;i<n;i++){const p=document.createElement('i');p.style.cssText=`left:${50+(Math.random()-.5)*50}%;background:${CONF[i%5]};--x:${(Math.random()-.5)*70}vw;--r:${Math.random()*720-360}deg;animation-delay:${Math.random()*.15}s`;box.append(p);setTimeout(()=>p.remove(),1900)}}
+function shake(){const c=$('card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}
+let prev=[];
+const VALS=[100,200,300,400,500];
+/* Each question: [text, four options, index of the right one, KJV reference] */
+const CATS=[
+ {name:'In the beginning',q:[
+  ['On which day did God create man?',['The third day','The fifth day','The sixth day','The seventh day'],2,'Genesis 1:26\u201331'],
+  ['What token of His covenant did God set in the cloud for Noah?',['A dove','A bow','A pillar of fire','A star'],1,'Genesis 9:13'],
+  ['For how many days and nights did the rain fall in the flood?',['Seven','Forty','One hundred','One hundred and fifty'],1,'Genesis 7:12'],
+  ['What did Jacob give Esau for his birthright?',['A coat of many colours','Twenty pieces of silver','A flock of sheep','Bread and pottage of lentiles'],3,'Genesis 25:34'],
+  ['How old was Abraham when Isaac was born?',['One hundred','Seventy-five','Ninety','One hundred and twenty'],0,'Genesis 21:5']]},
+ {name:'Kings and prophets',q:[
+  ['Who was the first king of Israel?',['David','Solomon','Saul','Samuel'],2,'1 Samuel 10:1, 24'],
+  ['What did David use to strike down Goliath?',['A sling and a stone','A sword','A spear','A bow and arrow'],0,'1 Samuel 17:50'],
+  ['Which prophet went up by a whirlwind into heaven?',['Elisha','Isaiah','Jeremiah','Elijah'],3,'2 Kings 2:11'],
+  ['How many times did Naaman dip himself in Jordan?',['Three','Seven','Ten','Twelve'],1,'2 Kings 5:14'],
+  ['Which king saw the fingers of a hand write on the wall?',['Nebuchadnezzar','Darius','Belshazzar','Cyrus'],2,'Daniel 5:1\u20135']]},
+ {name:'Life of Jesus',q:[
+  ['In which town was Jesus born?',['Nazareth','Bethlehem','Jerusalem','Capernaum'],1,'Matthew 2:1'],
+  ['How long did Jesus fast in the wilderness?',['Seven days','Three days and three nights','Forty days and forty nights','Twelve days'],2,'Matthew 4:2'],
+  ['What was the first miracle of Jesus, done in Cana of Galilee?',['Turning water into wine','Walking on the sea','Healing a blind man','Feeding five thousand'],0,'John 2:1\u201311'],
+  ['Who asked Pilate for the body of Jesus?',['Nicodemus','Simon of Cyrene','Peter','Joseph of Arimathaea'],3,'Matthew 27:57\u201358'],
+  ['The risen Jesus walked with two disciples on the road to which village?',['Bethany','Emmaus','Nain','Bethsaida'],1,'Luke 24:13\u201315']]},
+ {name:'The early church',q:[
+  ['By what name was Paul known before?',['Silas','Simon','Saul','Stephen'],2,'Acts 13:9'],
+  ['On what day did the Holy Ghost come upon the disciples in Jerusalem?',['The day of Pentecost','The passover','The sabbath','The feast of tabernacles'],0,'Acts 2:1\u20134'],
+  ['Who was stoned to death as he called upon God?',['James','Barnabas','Philip','Stephen'],3,'Acts 7:59'],
+  ['Where were the disciples first called Christians?',['Jerusalem','Antioch','Ephesus','Rome'],1,'Acts 11:26'],
+  ['On which island did Paul and his shipmates come to land after the shipwreck?',['Cyprus','Crete','Melita','Patmos'],2,'Acts 28:1']]},
+ {name:'By the numbers',q:[
+  ['How many apostles did Jesus choose?',['Seven','Ten','Twelve','Seventy'],2,'Luke 6:13'],
+  ['How many books are in the Bible?',['Sixty-six','Thirty-nine','Twenty-seven','Seventy'],0,'39 Old Testament and 27 New Testament'],
+  ['What did the disciples have to feed the five thousand?',['Seven loaves and a few fishes','Five loaves and two fishes','Two loaves and five fishes','Twelve loaves'],1,'Matthew 14:17'],
+  ['How many smooth stones did David choose out of the brook?',['One','Three','Seven','Five'],3,'1 Samuel 17:40'],
+  ['With how many men did Gideon defeat the Midianites?',['Three hundred','Three thousand','Ten thousand','Thirty-two thousand'],0,'Judges 7:7']]}
+];
+const FINALS=[
+ ['Who lived longer than anyone else named in the Bible, and how many years did he live?','Methuselah, 969 years','Genesis 5:27'],
+ ['Name the two men who were taken by God without dying.','Enoch and Elijah','Genesis 5:24 and 2 Kings 2:11'],
+ ['What is the shortest verse in the Bible, and where is it found?','\u201cJesus wept.\u201d John 11:35','John 11:35']
+];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='church-game-night-v1';
+const EXTRA=[
+ ['Who built the ark?',['Moses','Noah','Abraham','Jonah'],1,'Genesis 6:13\u201314'],
+ ['In which garden did God put the man He had formed?',['Gethsemane','Eden','Goshen','Carmel'],1,'Genesis 2:8'],
+ ['Who was swallowed by a great fish?',['Jonah','Job','Joel','Jeremiah'],0,'Jonah 1:17'],
+ ['Whom did God send to bring Israel out of Egypt?',['Joshua','Aaron','Moses','Joseph'],2,'Exodus 3:10'],
+ ['Which sea did Israel cross on dry ground?',['The sea of Galilee','The Red sea','The salt sea','The great sea'],1,'Exodus 14:21\u201322'],
+ ['On which mount did the LORD come down to give the law to Moses?',['Mount Carmel','Mount Nebo','Mount Sinai','Mount Zion'],2,'Exodus 19:20'],
+ ['Who was cast into the den of lions?',['Daniel','Ezekiel','David','Elijah'],0,'Daniel 6:16'],
+ ['Whose great strength was lost when his head was shaven?',['Saul','Gideon','Goliath','Samson'],3,'Judges 16:17\u201319'],
+ ['Which son of Saul loved David as his own soul?',['Absalom','Jonathan','Abner','Joab'],1,'1 Samuel 18:1'],
+ ['Which queen went in to the king to plead for her people?',['Ruth','Deborah','Esther','Vashti'],2,'Esther 4:16'],
+ ['Who was the mother in law of Ruth?',['Naomi','Orpah','Hannah','Rachel'],0,'Ruth 1:3\u20134'],
+ ['Who was sold by his brethren and brought into Egypt?',['Benjamin','Reuben','Jacob','Joseph'],3,'Genesis 37:28'],
+ ['How many sons did Jacob have?',['Seven','Ten','Twelve','Fourteen'],2,'Genesis 35:22'],
+ ['The wall of which city fell down flat when the people shouted?',['Jericho','Ai','Nineveh','Babylon'],0,'Joshua 6:20'],
+ ['Who led Israel after the death of Moses?',['Caleb','Joshua','Aaron','Samuel'],1,'Joshua 1:1\u20132'],
+ ['What did the children of Israel eat in the wilderness for forty years?',['Quails only','Figs','Manna','Barley loaves'],2,'Exodus 16:35'],
+ ['Who was the mother of Samuel?',['Hannah','Peninnah','Sarah','Elisabeth'],0,'1 Samuel 1:20'],
+ ['Who were cast into the burning fiery furnace?',['Daniel, Ezra and Nehemiah','Peter, James and John','Shem, Ham and Japheth','Shadrach, Meshach and Abednego'],3,'Daniel 3:23'],
+ ['Who baptized Jesus?',['Peter','John the Baptist','Andrew','Philip'],1,'Matthew 3:13'],
+ ['In which river was Jesus baptized?',['Jordan','Euphrates','Nile','Kishon'],0,'Matthew 3:13'],
+ ['For how many pieces of silver was Jesus betrayed?',['Ten','Twenty','Thirty','Forty'],2,'Matthew 26:15'],
+ ['Which disciple walked on the water to go to Jesus?',['John','James','Thomas','Peter'],3,'Matthew 14:29'],
+ ['Whom did Jesus call out of the grave after four days?',['Lazarus','Jairus','Stephen','Bartimaeus'],0,'John 11:39\u201344'],
+ ['Who climbed up into a sycomore tree to see Jesus?',['Nicodemus','Zacchaeus','Matthew','Nathanael'],1,'Luke 19:2\u20134'],
+ ['Which disciple was sitting at the receipt of custom when Jesus called him?',['Peter','Thomas','Matthew','Judas'],2,'Matthew 9:9'],
+ ['What is the last book of the Bible?',['Jude','Malachi','Acts','Revelation'],3,'Revelation'],
+ ['What is the first book of the New Testament?',['Matthew','Mark','Luke','John'],0,'Matthew'],
+ ['Who is called the beloved physician?',['Timothy','Luke','Titus','Mark'],1,'Colossians 4:14'],
+ ['Which psalm begins, \u201cThe LORD is my shepherd\u201d?',['Psalm 1','Psalm 100','Psalm 23','Psalm 119'],2,'Psalm 23:1'],
+ ['Who turned aside to see a bush that burned with fire and was not consumed?',['Moses','Abraham','Elijah','Jacob'],0,'Exodus 3:2\u20133'],
+ ['What did the wife of Lot become when she looked back?',['A stone','A pillar of salt','A tree','A pillar of cloud'],1,'Genesis 19:26'],
+ ['How long was Jonah in the belly of the fish?',['One day','Seven days','Forty days','Three days and three nights'],3,'Jonah 1:17'],
+ ['Which king asked God for an understanding heart?',['Solomon','Saul','Hezekiah','Josiah'],0,'1 Kings 3:9'],
+ ['Which is named first in the fruit of the Spirit?',['Joy','Peace','Love','Faith'],2,'Galatians 5:22'],
+ ['Who was the mother of Jesus?',['Martha','Mary','Elisabeth','Anna'],1,'Luke 1:30\u201331']
+];
+/* Level 2 and 3 questions for adult players. Games move up the levels as they go on. */
+const MID=[
+ ['On which mount did Elijah call down fire before the prophets of Baal?',['Mount Sinai','Mount Carmel','Mount Hermon','Mount Tabor'],1,'1 Kings 18:19\u201338'],
+ ['Which prophet told David the story of the poor man\u2019s ewe lamb?',['Samuel','Gad','Nathan','Elijah'],2,'2 Samuel 12:1\u20137'],
+ ['Who was the father of John the Baptist?',['Zacharias','Simeon','Joseph','Zebedee'],0,'Luke 1:13'],
+ ['Which of the twelve was called Didymus?',['Andrew','Philip','Bartholomew','Thomas'],3,'John 11:16'],
+ ['What does the name Emmanuel mean, being interpreted?',['The LORD saves','God with us','Prince of Peace','Gift of God'],1,'Matthew 1:23'],
+ ['On which isle was John when he received the Revelation?',['Patmos','Melita','Crete','Cyprus'],0,'Revelation 1:9'],
+ ['How many churches in Asia was John told to write to?',['Three','Five','Seven','Twelve'],2,'Revelation 1:11'],
+ ['Who was the mother of Solomon?',['Abigail','Michal','Bathsheba','Abishag'],2,'2 Samuel 12:24'],
+ ['How old was Moses when he died?',['Eighty','One hundred','One hundred and ten','One hundred and twenty'],3,'Deuteronomy 34:7']
+];
+const HARD=[
+ ['Who was the father of Methuselah?',['Lamech','Enoch','Jared','Noah'],1,'Genesis 5:21'],
+ ['What was the name of the wife of Moses?',['Miriam','Jochebed','Zipporah','Keturah'],2,'Exodus 2:21'],
+ ['Which judge made a vow that cost him his only daughter?',['Gideon','Jephthah','Barak','Samson'],1,'Judges 11:30\u201335'],
+ ['Which lefthanded judge killed Eglon the king of Moab?',['Ehud','Othniel','Shamgar','Tola'],0,'Judges 3:15\u201321'],
+ ['Who was king when the book of the law was found in the house of the LORD?',['Hezekiah','Manasseh','Joash','Josiah'],3,'2 Kings 22:8'],
+ ['Which prophet took Gomer to wife?',['Amos','Hosea','Joel','Micah'],1,'Hosea 1:2\u20133'],
+ ['Who was the king\u2019s cupbearer that rebuilt the wall of Jerusalem?',['Ezra','Zerubbabel','Nehemiah','Mordecai'],2,'Nehemiah 1:11'],
+ ['How many years did Jacob serve Laban for his two daughters?',['Seven','Fourteen','Twenty','Twenty-one'],1,'Genesis 31:41'],
+ ['What did Jacob call the place where he wrestled until the breaking of the day?',['Bethel','Mahanaim','Peniel','Beersheba'],2,'Genesis 32:30'],
+ ['On whom did the lot fall to take the place of Judas?',['Matthias','Barsabas','Barnabas','Silas'],0,'Acts 1:26'],
+ ['Which high priest said it was expedient that one man should die for the people?',['Annas','Ananias','Gamaliel','Caiaphas'],3,'John 11:49\u201350'],
+ ['\u201cI can do all things through Christ which strengtheneth me\u201d was written to the saints in which city?',['Ephesus','Philippi','Colosse','Corinth'],1,'Philippians 4:13'],
+ ['Paul wrote to Philemon on behalf of whom?',['Onesimus','Epaphras','Tychicus','Archippus'],0,'Philemon 10'],
+ ['Who was the seller of purple whose heart the Lord opened?',['Priscilla','Dorcas','Lydia','Phebe'],2,'Acts 16:14'],
+ ['Which young man fell down from the third loft as Paul was long preaching?',['Tychicus','Trophimus','Timotheus','Eutychus'],3,'Acts 20:9'],
+ ['What were the names of the two sons of Eli?',['Nadab and Abihu','Hophni and Phinehas','Joel and Abiah','Mahlon and Chilion'],1,'1 Samuel 1:3'],
+ ['How many years was Solomon in building the house of the LORD?',['Three','Seven','Thirteen','Twenty'],1,'1 Kings 6:38'],
+ ['In Nebuchadnezzar\u2019s dream, what was the head of the great image made of?',['Silver','Brass','Fine gold','Iron'],2,'Daniel 2:32'],
+ ['Which king of Salem brought forth bread and wine to Abram?',['Melchizedek','Abimelech','Chedorlaomer','Adonizedek'],0,'Genesis 14:18'],
+ ['Of which tribe was the apostle Paul?',['Judah','Levi','Ephraim','Benjamin'],3,'Philippians 3:5'],
+ ['How many souls were saved by water in the ark?',['Six','Seven','Eight','Twelve'],2,'1 Peter 3:20'],
+ ['Who said to Paul, \u201cAlmost thou persuadest me to be a Christian\u201d?',['Felix','Festus','Gallio','Agrippa'],3,'Acts 26:28'],
+ ['Which pool in Jerusalem had five porches?',['Siloam','Bethesda','Gihon','Bethsaida'],1,'John 5:2'],
+ ['By which brook was Elijah fed by the ravens?',['Cherith','Kidron','Kishon','Jabbok'],0,'1 Kings 17:3\u20136']
+];
+/* The quiz board keeps its own 25 questions, so no other game repeats them. */
+const TIER={1:EXTRA,2:MID,3:HARD};
+const LEVEL=['','Level 1: warm-up','Level 2: harder','Level 3: expert'],LCOL=['','var(--ok)','#ff9f1c','var(--bad)'];
+const REG={0:{}};
+let S,Q=null,F=null,A=null,ac=null,cur=null,deck={1:[],2:[],3:[]},rdeck={},kinds=[];
+const KIND={emoji:'Emoji riddle',verse:'Finish the verse',who:'Who am I?',ana:'Unscramble the name'};
+const testament=ref=>/^(Matthew|Mark|Luke|John|Acts)\b/.test(ref)?'New Testament':'Old Testament';
+function scramble(w){let s=w;for(let k=0;k<20&&s===w;k++)s=G.shuffle(w.split('')).join('');return s}
+
+function fresh(){return{wins:[0,0,0,0],qp:[0,0,0,0],buzz:0,n:2,teams:['Team 1','Team 2','Team 3','Team 4'].map(name=>({name,score:0})),used:Array(25).fill(false),turn:0,view:'hub'}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function beep(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const good=()=>{beep(660,.15);setTimeout(()=>beep(990,.3),130);party()},bad=()=>{beep(170,.45);shake()};
+/* ---- buzzers: a phone in the page's live room, or a key on this computer ---- */
+const KEYS=['a','l','f','j'];
+/* Two ways to reach phones. Inside Claude the page uses the platform's live room, which needs a signed-in viewer.
+   Opened as a normal website (WEB), phones need no sign-in: buzzes travel over a free public MQTT relay, in a room named by a random code. */
+const WEB=!(window.claude&&window.claude.use),QS=new URLSearchParams(location.search);
+let ROOM=(QS.get('room')||'').replace(/[^a-z0-9]/gi,'').slice(0,12);
+if(!ROOM){try{ROOM=localStorage.getItem('church-game-night-room')||''}catch(e){}}
+if(!ROOM)ROOM=Math.random().toString(36).slice(2,8);
+try{localStorage.setItem('church-game-night-room',ROOM)}catch(e){}
+const BROKERS=QS.get('broker')?[QS.get('broker')]:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const TOPIC='churchgamenight/'+ROOM,ME=Math.random().toString(36).slice(2,10);
+const phoneLink=i=>WEB?location.origin+location.pathname+'?room='+ROOM+'&team='+(i+1):'https://claude.ai/artifact/RmVgWjPzBA4n1JfeWJwP7E#buzzer-'+(i+1);
+const ONFILE=WEB&&location.protocol==='file:';
+const BUZ={cb:null,ex:[],tap:null};
+let room=null,PHONE=false,pteam=-1,pn=0,phones=[0,0,0,0],seen={},pnames=null;
+function flash(i){document.querySelectorAll('#scores .team')[i]?.classList.add('buzzed');document.querySelectorAll('#buzzGrid .bz')[i]?.classList.add('buzzed');setTimeout(()=>{document.querySelectorAll('.buzzed').forEach(e=>e.classList.remove('buzzed'))},700)}
+function buzz(i){
+ if(!S||!(i>=0&&i<S.n))return;
+ if(BUZ.tap){BUZ.tap(i);return}
+ if(BUZ.cb){if(BUZ.ex.includes(i))return;const cb=BUZ.cb;BUZ.cb=null;beep(880,.25);flash(i);cb(i)}
+ else{flash(i);beep(660,.12);const b=$('buzzTest');if(b)b.textContent=S.teams[i].name+' buzzed.'}
+}
+function drawBuzz(){
+ const g=$('buzzGrid');if(!g)return;
+ g.innerHTML=S.teams.slice(0,S.n).map((t,i)=>{let qr='';try{const c=qrcode(0,'M');if(ONFILE)throw 0;c.addData(phoneLink(i));c.make();qr=c.createSvgTag({cellSize:4,margin:1,scalable:true})}catch(e){}
+  return `<div class="bz" style="--c:var(--t${i})"><b>${esc(t.name)}</b>${qr?`<div class="qr">${qr}</div>`:''}<small>${room?phones[i]?phones[i]+(phones[i]>1?' phones':' phone')+' connected':'No phone connected yet':room===false?(WEB?'Buzzer service not reached':'Phones cannot connect in this view'):'Checking the phone link\u2026'}</small><span>Key <kbd>${KEYS[i].toUpperCase()}</kbd></span></div>`}).join('');
+ const how=$('buzzHow');if(how&&WEB)how.textContent=ONFILE?'Phones need the game opened from its website address, not from a file on this computer. The keyboard keys still work.':'Phone: scan the team\u2019s code with the camera. No sign-in is needed, only internet. Keyboard: press the team\u2019s key on this computer. Walls of Jericho always uses the buzzers. Bible Quiz Showdown, Guess the Scene, Emoji Bible Riddles and Who Am I? use them when "First to buzz in" is chosen.';
+}
+function hostPresence(){if(room&&!PHONE)room.presence({host:1,names:S.teams.slice(0,S.n).map(t=>t.name)}).catch(()=>{})}
+function peersChanged(ch){
+ if(PHONE){for(const p of ch.peers){const n=p.presence&&p.presence.names;if(Array.isArray(n))pnames=n.map(String)}drawPhoneName();return}
+ for(const p of ch.joined)seen[p.peer]=+(p.presence&&p.presence.n)||0;
+ for(const p of ch.updated){const pr=p.presence||{},n=+pr.n||0;if(Number.isInteger(pr.team))for(let k=Math.min(12,n-(seen[p.peer]??n));k>0;k--)buzz(pr.team);seen[p.peer]=n}
+ for(const p of ch.left)delete seen[p.peer];
+ phones=[0,0,0,0];for(const p of ch.peers){const tm=p.presence&&p.presence.team;if(!p.sameTab&&Number.isInteger(tm)&&tm>=0&&tm<4)phones[tm]++}
+ if(S&&S.view==='hub')drawBuzz();
+}
+/* ---- website mode: the same room.presence() calls, carried over MQTT ---- */
+function webInit(){
+ const s=document.createElement('script');s.src='games/mqtt.min.js';
+ s.onerror=()=>{room=false;roomChanged()};
+ s.onload=()=>{
+  const cs=BROKERS.map(u=>mqtt.connect(u,{clientId:'cgn_'+ME+'_'+Math.random().toString(36).slice(2,6),keepalive:30,reconnectPeriod:2500,connectTimeout:9000,clean:true}));
+  const pub=(t,o,opt)=>{const m=JSON.stringify(o);cs.forEach(c=>{if(c.connected)try{c.publish(TOPIC+'/'+t,m,opt||{qos:0})}catch(e){}})};
+  const got=new Set(),seenAt={};let last=-1,hostSeen=0;
+  room={connected:()=>cs.some(c=>c.connected)&&(!PHONE||Date.now()-hostSeen<9000),
+   presence(p){if(PHONE){if(Number.isInteger(p.team)){if(p.n>last){last=p.n;pub('buzz',{id:ME,t:p.team,n:p.n})}pub('hello',{id:ME,t:p.team})}}else if(p.names)pub('host',{names:p.names,at:Date.now()});return Promise.resolve()}};
+  cs.forEach(c=>{
+   c.on('connect',()=>{c.subscribe(PHONE?TOPIC+'/host':[TOPIC+'/buzz',TOPIC+'/hello']);if(PHONE){if(pteam>=0)pub('hello',{id:ME,t:pteam})}else hostPresence();roomChanged()});
+   c.on('close',roomChanged);c.on('error',()=>{});
+   c.on('message',(topic,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}
+    if(!m||typeof m!=='object')return;
+    if(topic.endsWith('/host')){if(Array.isArray(m.names))pnames=m.names.map(String).slice(0,4);hostSeen=Date.now();drawPhoneName();drawPhoneStat()}
+    else if(topic.endsWith('/buzz')){const k=m.id+':'+m.n;if(got.has(k)||!Number.isInteger(m.t))return;got.add(k);if(got.size>4000)got.clear();buzz(m.t)}
+    else if(topic.endsWith('/hello')&&Number.isInteger(m.t))seenAt[String(m.id).slice(0,12)]={t:m.t,at:Date.now()};
+   });
+  });
+  /* phones say hello every few seconds; the game screen answers with the team names so each phone knows it is heard */
+  setInterval(()=>{
+   if(PHONE){if(pteam>=0)pub('hello',{id:ME,t:pteam});drawPhoneStat()}
+   else{hostPresence();const now=Date.now(),was=phones.join();phones=[0,0,0,0];for(const k in seenAt){if(now-seenAt[k].at>9000)delete seenAt[k];else if(seenAt[k].t>=0&&seenAt[k].t<4)phones[seenAt[k].t]++}if(phones.join()!==was&&S&&S.view==='hub')drawBuzz()}
+  },3000);
+  roomChanged();
+ };
+ document.head.append(s);
+}
+function roomInit(){
+ if(WEB){if(ONFILE&&!QS.get('broker')){room=false;roomChanged();return}webInit();return}
+ if(!(window.claude&&window.claude.use)){room=false;roomChanged();return}
+ window.claude.use('room').then(r=>{room=r||false;roomChanged();if(!r)return;
+  r.onConnection(()=>roomChanged(),()=>{room=false;roomChanged()});
+  r.onPeers(peersChanged,()=>{});
+  if(PHONE){if(pteam>=0)r.presence({team:pteam,n:pn}).catch(()=>{})}else hostPresence();
+ }).catch(()=>{room=false;roomChanged()});
+}
+function roomChanged(){if(PHONE)drawPhoneStat();else if(S&&S.view==='hub')drawBuzz()}
+/* ---- the phone's view: one big button ---- */
+function phoneStart(team){
+ PHONE=true;document.body.classList.add('phone');$('phone').hidden=false;pteam=team?team-1:-1;drawPhone();
+ if(room&&pteam>=0)room.presence({team:pteam,n:pn}).catch(()=>{});
+}
+function drawPhone(){
+ const el=$('phone');
+ if(pteam<0){el.innerHTML=`<div class="pstat">Which team is this phone for?</div><div class="pick">${[0,1,2,3].map(i=>`<button type="button" data-pteam="${i}" style="--c:var(--t${i})">Team ${i+1}</button>`).join('')}</div>`;return}
+ el.innerHTML=`<div class="pstat" id="pstat"></div><button type="button" id="pbuzz" style="--c:var(--t${pteam})"><span id="pname"></span><b>BUZZ</b></button><button type="button" data-pteam="-1">Change team</button>`;
+ $('pbuzz').addEventListener('pointerdown',()=>{pn++;if(room)room.presence({team:pteam,n:pn,at:Date.now()}).catch(()=>{});try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}beep(880,.15);const b=$('pbuzz');b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),250)});
+ drawPhoneName();drawPhoneStat();
+}
+function drawPhoneName(){const e=$('pname');if(e)e.textContent=(pnames&&pnames[pteam])||('Team '+(pteam+1))}
+function drawPhoneStat(){const e=$('pstat');if(!e)return;e.textContent=room===null?'Connecting\u2026':room===false?(WEB?'This phone cannot reach the buzzer service. Check its internet connection, then scan again.':'This phone cannot connect. Sign in to Claude with an account that was invited to this page, then scan again.'):room.connected()?'Connected. Tap as soon as you know the answer.':'Connecting to the game screen\u2026'}
+addEventListener('keydown',e=>{if(PHONE||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||''))return;const i=KEYS.indexOf((e.key||'').toLowerCase());if(i>=0)buzz(i)});
+/* ---- shared kit for the other games ---- */
+/* ---- endings: a results card for one game, and the final scores for the whole night ---- */
+function endShow(sub,head,rows,btns){
+ $('endSub').textContent=sub;$('endHead').textContent=head;
+ $('endRows').innerHTML=rows.map((r,k)=>`<div class="erow${r.top?' top':''}" style="--c:var(--t${r.i})"><i>${k+1}</i><span>${esc(S.teams[r.i].name)}</span><span>${r.note}</span><em>${r.big}</em></div>`).join('');
+ $('endBtns').innerHTML=btns;$('end').hidden=false;good();setTimeout(party,450);setTimeout(party,900);
+}
+function finale(){
+ /* The night is decided by games won; total points break a tie. */
+ const rows=S.teams.slice(0,S.n).map((t,i)=>({i,w:S.wins[i],s:t.score})).sort((a,b)=>b.w-a.w||b.s-a.s),f=rows[0],tied=rows.filter(r=>r.w===f.w&&r.s===f.s);
+ endShow('Final scores',tied.length>1?`It is a tie: ${tied.map(r=>S.teams[r.i].name).join(' and ')}!`:`${S.teams[f.i].name} wins the night!`,
+  rows.map(r=>({i:r.i,top:tied.includes(r),note:`${r.s} points`,big:'\u2605 '+r.w})),'<button type="button" data-endclose>Close</button>');
+}
+const G={hi:-1,heat:0,tally:[0,0,0,0],esc,beep,good,bad,
+ /* Call when a game is over. Without a headline, the team that earned the most in this game is named the winner. */
+ finish(headline){
+  if(!S||S.view==='hub')return;
+  const n=S.n,rows=S.teams.slice(0,n).map((t,i)=>({i,g:G.tally[i]})).sort((a,b)=>b.g-a.g),top=rows[0].g,w=rows.filter(r=>r.g===top);
+  if(!G.credited){G.credited=true;if(top>0)w.forEach(r=>S.wins[r.i]++);drawScores();save()}
+  const head=headline||(top<=0?'Game over':w.length>1?`A tie: ${w.map(r=>S.teams[r.i].name).join(' and ')}!`:`${S.teams[w[0].i].name} wins this game!`);
+  endShow(GAMES[S.view==='quiz'?0:+S.view][0]+' is over',head,rows.map(r=>({i:r.i,top:r.g===top&&top>0,note:`this game ${r.g>0?'+':''}${r.g}`,big:'\u2605 '+S.wins[r.i]})),
+   '<button type="button" class="gold" data-again>Play again</button><button type="button" data-go="hub">All games</button><button type="button" data-endclose>Close</button>');
+ },
+ get n(){return S.n},
+ name:i=>S.teams[i].name,
+ color:i=>`var(--t${i})`,
+ who:i=>`<i class="who" style="--c:var(--t${i})">${esc(S.teams[i].name)}</i>`,
+ add(i,p){S.teams[i].score+=p;G.tally[i]+=p;drawScores();save()},
+ turn(i){G.hi=i;drawScores()},
+ shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},
+ nextQ(l=1){const d=deck[l];if(!d.length)d.push(...G.shuffle(TIER[l].map((_,i)=>i)));return TIER[l][d.pop()]},
+ css(id,t){if(!$(id)){const s=document.createElement('style');s.id=id;s.textContent=t;document.head.append(s)}},
+ onTap(fn){BUZ.tap=fn},offTap(){BUZ.tap=null},
+ listen(cb,ex=[]){BUZ.cb=cb;BUZ.ex=ex},unlisten(){BUZ.cb=null},buzzMode:()=>!!S.buzz,
+ on(root,h){root.onclick=e=>{const b=e.target.closest('[data-a]');if(b&&h[b.dataset.a])h[b.dataset.a](b)}},
+ /* lvl 1 to 3; left out, the level climbs by itself as more questions are asked in the game */
+ testament,
+ riddle(kind,l){const all=RIDDLES[kind],key=kind+l;let d=rdeck[key];if(!d||!d.length){let ix=all.map((_,i)=>i).filter(i=>all[i][3]===l);if(!ix.length)ix=all.map((_,i)=>i);d=rdeck[key]=G.shuffle(ix)}return all[d.pop()]},
+ /* want names one challenge kind ('ana' for a scrambled name); left out, the challenge is multiple choice. Each kind belongs to one game. */
+ ask(team,cb,lvl,want){const l=lvl||(G.heat<4?1:G.heat<9?2:3);G.heat++;let kind='mc';
+  if(team!=null&&want&&window.RIDDLES)kind=want;
+  A={team,cb,l,kind,done:false,ok:null,pick:-1,rev:false,shown:1};
+  if(kind==='mc')A.q=G.nextQ(l);else{A.item=G.riddle(kind,l);if(kind==='ana')A.scr=scramble(A.item[0])}$('clock').className='';drawA();$('overlay').hidden=false}
+};
+function drawOpen(){
+ const it=A.item,k=A.kind,T=$('qText'),ans=k==='ana'?it[0]:it[1];
+ $('card').style.setProperty('--g',LCOL[A.l]);
+ $('qCat').textContent=LEVEL[A.l];$('qVal').textContent=KIND[k];
+ $('qWho').textContent=S.teams[A.team].name+' answers';$('qWho').style.setProperty('--c',`var(--t${A.team})`);
+ T.className=k==='emoji'?'big':'';
+ if(k==='verse')T.textContent=it[0];
+ else if(k==='emoji')T.innerHTML=`${esc(it[0])}<small class="tst">${testament(it[2])}. Name the story.</small>`;
+ else if(k==='who')T.innerHTML=it[0].slice(0,A.shown).map((c,i)=>`<span class="clue">${i+1}. ${esc(c)}</span>`).join('');
+ else T.innerHTML=`<span class="clue">${esc(it[1])}</span><span class="scr">${esc(A.scr.split('').join(' '))}</span>`;
+ $('opts').innerHTML=A.rev?`<div class="opt right"><span>\u2713</span><div>${esc(ans)}<small class="ref">${esc(it[2])}</small></div></div>`:'';
+ $('after').innerHTML=A.rev?`<span class="msg">Did ${esc(S.teams[A.team].name)} get it?</span><button type="button" class="gold" data-ajudge="1">Yes, correct</button><button type="button" data-ajudge="0">No</button>`
+  :`<span class="msg" style="font-weight:400;color:var(--mute);font-size:17px">The team answers out loud.</span>${k==='who'&&A.shown<it[0].length?'<button type="button" data-aclue>Next clue</button>':''}<button type="button" data-clock>Start 20 second clock</button><button type="button" class="gold" data-areveal>Show the answer</button>`;
+}
+function drawA(){
+ if(A.kind!=='mc')return drawOpen();
+ $('qText').className='';
+ const [text,opts,ans,ref]=A.q,all=A.team==null;
+ $('card').style.setProperty('--g',LCOL[A.l]);
+ $('qCat').textContent=LEVEL[A.l];$('qVal').textContent='';
+ $('qWho').textContent=all?'Everyone answers':S.teams[A.team].name+' answers';
+ $('qWho').style.setProperty('--c',all?'var(--gold)':`var(--t${A.team})`);
+ $('qText').textContent=text;
+ $('opts').innerHTML=opts.map((o,i)=>`<button type="button" class="opt${A.done&&i===ans?' right':A.pick===i?' wrong':''}" data-aopt="${i}" ${A.done||all?'disabled':''}><span>${'ABCD'[i]}</span>${esc(o)}</button>`).join('');
+ $('after').innerHTML=A.done?`<span class="msg">${all?'':A.ok?'Correct!':'Not this time.'} <span class="ref">${esc(ref)}</span></span><button type="button" class="gold" data-adone>Continue</button>`
+  :`<span class="msg" style="font-weight:400;color:var(--mute);font-size:17px">${all?'Everyone holds up A, B, C or D.':'Host: tap the answer the team gives.'}</span><button type="button" data-clock>Start 20 second clock</button>${all?'<button type="button" class="gold" data-areveal>Show the answer</button>':''}`;
+}
+
+function drawScores(){
+ const hi=S.view==='quiz'?(F?-1:S.turn):S.view==='hub'?-1:G.hi;
+ $('scores').innerHTML=S.teams.slice(0,S.n).map((t,i)=>`<div class="team${i===hi?' turn':''}" style="--c:var(--t${i})">
+  <div><b>${esc(t.name)}</b>${i===hi?`<div class="tag">${S.view==='quiz'?'Your pick':'Your turn'}</div>`:''}</div>
+  <span class="won" title="Games won">\u2605 ${S.wins[i]}</span>
+  <span class="pts${prev[i]!==undefined&&prev[i]!==t.score?' bump':''}">${t.score}</span>
+  <button type="button" data-adj="${i}" data-by="-100" aria-label="Take 100 from ${esc(t.name)}">&minus;</button>
+  <button type="button" data-adj="${i}" data-by="100" aria-label="Give 100 to ${esc(t.name)}">+</button></div>`).join('');
+ prev=S.teams.map(t=>t.score);
+}
+function drawHub(){
+ $('teamCount').value=S.n;$('buzzMode').value=S.buzz?1:0;drawBuzz();
+ $('names').innerHTML=S.teams.slice(0,S.n).map((t,i)=>`<label for="name${i}">Team ${i+1} name<input id="name${i}" data-name="${i}" maxlength="18" value="${esc(t.name)}" style="--c:var(--t${i})"></label>`).join('');
+ $('games').innerHTML=GAMES.map((g,i)=>`<li><button type="button" class="game" style="--k:${CARD[i]};--d:${i*45}ms" ${REG[i]?`data-go="${i?i:'quiz'}"`:'disabled'}>
+  <span class="art">${ART.cards[i]?`<span class="badge">${i+1}</span><img src="${ART.cards[i]}" alt="">`:window.DRAW?`<span class="badge">${i+1}</span>${DRAW.pic(DRAW.cards[i])}`:`<span class="num">${i+1}</span>`}</span>
+  <span class="txt"><span class="gt">${g[0]}</span><span class="gp">${g[1]}</span></span><span class="chip">${REG[i]?'Play':'Not loaded'}</span></button></li>`).join('');
+}
+function drawBoard(){
+ let h=CATS.map((c,i)=>`<div class="cat" style="--g:${GLASS[i]}">${c.name}</div>`).join('');
+ for(let r=0;r<5;r++)for(let c=0;c<5;c++)h+=`<button type="button" class="tile" style="--g:${GLASS[c]}" data-c="${c}" data-r="${r}" ${S.used[c*5+r]?'disabled':''} aria-label="${CATS[c].name} for ${VALS[r]}">${VALS[r]}</button>`;
+ $('board').innerHTML=h;
+ const t=S.teams[S.turn];
+ $('turnNote').innerHTML=S.used.every(Boolean)?'Board cleared. Play the final round.':`<i style="--c:var(--t${S.turn})">${esc(t.name)}</i> picks a tile`;
+ $('toFinal').className=S.used.every(Boolean)?'gold':'';
+}
+function show(v){
+ v=String(v);const was=S.view==='hub'||!cur&&S.view!=='quiz'?'hub':S.view;
+ BUZ.tap=null;BUZ.cb=null;
+ if(cur){try{cur.unmount&&cur.unmount()}catch(e){}cur=null;$('stageRoot').onclick=null;$('stageRoot').innerHTML=''}
+ const g=/^\d+$/.test(v)&&+v>0&&REG[+v]?+v:null;
+ if(g===null&&v!=='quiz')v='hub';
+ G.hi=-1;G.heat=0;G.tally=[0,0,0,0];G.credited=false;$('end').hidden=true;S.view=v;$('hub').hidden=v!=='hub';$('quiz').hidden=v!=='quiz';$('stage').hidden=g===null;
+ if(v==='hub')drawHub();else if(v==='quiz'){drawBoard();$('board').hidden=!!F;$('final').hidden=!F}
+ else{$('stageTitle').textContent=GAMES[g][0];cur=REG[g];try{cur.mount($('stageRoot'),G)}catch(e){$('stageRoot').textContent='This game could not start. Go back to All games and try again.'}}
+ drawScores();save();
+ $('rules').hidden=true;if(v!=='hub'&&v!==was)showRules(g===null?0:g);
+ const h=g===null?v:'game-'+(g+1);
+ try{if(location.hash!=='#'+h)location.hash=h}catch(e){}
+}
+function fromHash(){const h=location.hash.slice(1),m=/^game-(\d+)$/.exec(h);return h==='quiz'?'quiz':m?String(m[1]-1):h==='hub'?'hub':null}
+
+/* ---- question card ---- */
+function drawQ(){
+ $('qText').className='';
+ const [text,opts,ans,ref]=CATS[Q.c].q[Q.r],val=VALS[Q.r],t=S.teams[Q.team]||S.teams[0];
+ $('card').style.setProperty('--g',GLASS[Q.c]);
+ $('qCat').textContent=CATS[Q.c].name;$('qVal').textContent=val+' points';
+ $('qWho').textContent=Q.buzzing?(Q.steal?'Steal: buzz in!':'Buzz in!'):(Q.steal&&!Q.done&&!Q.wait?'Steal: ':'')+(Q.wait?'':t.name+' answers');
+ $('qWho').style.setProperty('--c',`var(--t${Q.team})`);
+ $('qText').textContent=text;
+ $('opts').innerHTML=opts.map((o,i)=>{
+  const right=Q.done&&i===ans,wrong=Q.tried.includes(i);
+  return `<button type="button" class="opt${right?' right':wrong?' wrong':''}" data-opt="${i}" ${Q.done||wrong||Q.wait||Q.buzzing?'disabled':''}><span>${'ABCD'[i]}</span>${esc(o)}</button>`}).join('');
+ let a='';
+ if(Q.buzzing)a=`<span class="msg">${Q.steal?'Not that one. Other teams, buzz in to steal.':'Buzzers are open. First team to buzz answers.'}</span><button type="button" data-clock>Start 20 second clock</button>${Q.steal?'<button type="button" data-nosteal>No steal, show the answer</button>':'<button type="button" data-cancel>Close without scoring</button>'}`;
+ else
+ if(Q.wait){
+  a=`<span class="msg">Not that one. Who steals?</span>`+S.teams.slice(0,S.n).map((x,i)=>i===Q.first?'':`<button type="button" data-steal="${i}" style="border-color:var(--t${i})">${esc(x.name)}</button>`).join('')+`<button type="button" data-nosteal>No steal, show the answer</button>`;
+ }else if(Q.done){
+  a=`<span class="msg">${esc(Q.result)} <span class="ref">${esc(ref)}</span></span><button type="button" class="gold" data-next>Back to the board</button>`;
+ }else{
+  a=`<span class="msg" style="font-weight:400;color:var(--mute);font-size:17px">Host: tap the answer the team gives.</span><button type="button" data-clock>Start 20 second clock</button><button type="button" data-cancel>Close without scoring</button>`;
+ }
+ $('after').innerHTML=a;
+}
+function openQ(c,r){if(S.used[c*5+r])return;Q={c,r,team:S.turn,first:S.turn,tried:[],steal:false,wait:false,done:false,result:'',buzzing:!!S.buzz,out:[],won:false};$('clock').className='';if(Q.buzzing)listenQ();drawQ();$('overlay').hidden=false}
+function listenQ(){G.listen(team=>{if(!Q)return;Q.team=team;Q.buzzing=false;drawQ()},Q.out)}
+function pick(i){
+ if(!Q||Q.done||Q.wait||Q.buzzing||Q.tried.includes(i))return;
+ const ans=CATS[Q.c].q[Q.r][2],val=VALS[Q.r];$('clock').className='';
+ if(i===ans){S.teams[Q.team].score+=val;S.qp[Q.team]+=val;Q.done=true;Q.won=true;Q.result=`Correct! ${S.teams[Q.team].name} +${val}`;good()}
+ else{bad();Q.tried.push(i);if(!Q.steal){Q.steal=true;if(S.buzz){Q.out.push(Q.team);Q.buzzing=true;listenQ()}else Q.wait=true}else{Q.done=true;Q.result='No points this time.'}}
+ drawQ();drawScores();save();
+}
+function closeQ(score){
+ G.unlisten();
+ if(score){S.used[Q.c*5+Q.r]=true;S.turn=S.buzz?(Q.won?Q.team:S.turn):(S.turn+1)%S.n}
+ Q=null;$('overlay').hidden=true;drawBoard();drawScores();save();
+}
+
+/* ---- final round ---- */
+function openFinal(){
+ F={q:Math.floor(Math.random()*FINALS.length),shown:false,marks:{},applied:false};
+ const [text]=FINALS[F.q];
+ $('final').innerHTML=`<h3>Final round</h3>
+  <p style="margin:0;color:var(--mute)">Each team writes down a wager before seeing the question. A team may risk up to the points it won on this board, or up to 500 if it has less.</p>
+  <div id="wagers">${S.teams.slice(0,S.n).map((t,i)=>`<div class="wager" style="--c:var(--t${i})"><label for="wager${i}"><b>${esc(t.name)}</b> wagers</label>
+   <input id="wager${i}" type="number" min="0" step="50" max="${Math.max(S.qp[i],500)}" value="0" inputmode="numeric">
+   <div class="rw" hidden><button type="button" class="r" data-mark="${i}" data-v="1">Right</button><button type="button" class="w" data-mark="${i}" data-v="0">Wrong</button></div></div>`).join('')}</div>
+  <div id="finalQ" hidden><h3>${esc(text)}</h3></div>
+  <div id="finalA" hidden></div><div id="winner" hidden></div>
+  <div class="bar" style="margin:0"><button type="button" class="gold" id="finalStep">Lock wagers and show the question</button><button type="button" id="finalBack">Back to the board</button></div>`;
+ $('board').hidden=true;$('final').hidden=false;drawScores();
+}
+function finalStep(){
+ const [,answer,ref]=FINALS[F.q],b=$('finalStep');
+ if(!F.shown){F.shown=true;$('finalQ').hidden=false;document.querySelectorAll('.wager input').forEach(e=>e.disabled=true);b.textContent='Show the answer';return}
+ if(!F.answer){F.answer=true;$('finalA').hidden=false;$('finalA').innerHTML=`<b style="font-size:26px;color:var(--ok)">${esc(answer)}</b> <span style="color:var(--mute)">${esc(ref)}</span>`;
+  document.querySelectorAll('.wager .rw').forEach(e=>e.hidden=false);b.textContent='Apply wagers and show the winner';return}
+ if(!F.applied){
+  F.applied=true;
+  S.teams.slice(0,S.n).forEach((t,i)=>{const cap=Math.max(S.qp[i],500),w=Math.min(cap,Math.max(0,parseInt($('wager'+i).value,10)||0)),dv=F.marks[i]===1?w:F.marks[i]===0?-w:0;t.score+=dv;S.qp[i]+=dv});
+  const qp=S.qp.slice(0,S.n),top=Math.max(...qp),win=S.teams.slice(0,S.n).filter((t,i)=>qp[i]===top).map(t=>t.name);
+  qp.forEach((v,i)=>{if(v===top&&top>0)S.wins[i]++});
+  $('winner').hidden=false;$('winner').textContent=win.length>1?`It is a tie: ${win.join(' and ')}!`:`${win[0]} wins!`;
+  b.hidden=true;good();drawScores();save();
+ }
+}
+function newGame(){S.used=Array(25).fill(false);S.turn=0;S.qp=[0,0,0,0];F=null;show('quiz')}
+
+/* ---- events ---- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.adj!==undefined){S.teams[+d.adj].score+=+d.by;drawScores();save()}
+ else if(d.go)show(d.go)
+ else if('again' in d)show(S.view)
+ else if('endclose' in d)$('end').hidden=true
+ else if(t.id==='finale')finale()
+ else if('rules' in d)showRules(S.view==='quiz'?0:+S.view)
+ else if('rulesok' in d)$('rules').hidden=true
+ else if(d.pteam!==undefined){pteam=+d.pteam;drawPhone();if(room&&pteam>=0)room.presence({team:pteam,n:pn}).catch(()=>{})}
+ else if(d.aopt!==undefined){if(A&&!A.done){A.pick=+d.aopt;A.ok=A.pick===A.q[2];A.done=true;$('clock').className='';(A.ok?good:bad)();drawA()}}
+ else if('areveal' in d){$('clock').className='';if(A.kind!=='mc')A.rev=true;else A.done=true;drawA()}
+ else if('aclue' in d){A.shown++;drawA()}
+ else if(d.ajudge!==undefined){const a=A;a.ok=d.ajudge==='1';A=null;$('overlay').hidden=true;$('qText').className='';(a.ok?good:bad)();a.cb(a.ok)}
+ else if('adone' in d){const a=A;A=null;$('overlay').hidden=true;a.cb(a.ok,a.q)}
+ else if(d.c!==undefined)openQ(+d.c,+d.r)
+ else if(d.opt!==undefined)pick(+d.opt)
+ else if(d.steal!==undefined){Q.team=+d.steal;Q.wait=false;drawQ()}
+ else if('nosteal' in d){G.unlisten();Q.buzzing=false;Q.wait=false;Q.done=true;Q.result='No points this time.';drawQ()}
+ else if('next' in d)closeQ(true)
+ else if('cancel' in d)closeQ(false)
+ else if('clock' in d){const c=$('clock');c.className='';void c.offsetWidth;c.className='run';beep(520,.1)}
+ else if(d.mark!==undefined){F.marks[+d.mark]=+d.v;t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))}
+ else if(t.id==='toHub')show('hub')
+ else if(t.id==='toFinal')openFinal()
+ else if(t.id==='finalStep')finalStep()
+ else if(t.id==='finalBack'){F=null;show('quiz')}
+ else if(t.id==='resetScores'){S.teams.forEach(x=>x.score=0);S.wins=[0,0,0,0];drawScores();save()}
+ else if(t.id==='newGame'){if(t.dataset.sure){delete t.dataset.sure;t.textContent='New game';newGame()}else{t.dataset.sure=1;t.textContent='Tap again to clear the board';setTimeout(()=>{delete t.dataset.sure;t.textContent='New game'},3500)}}
+});
+$('clock').addEventListener('animationend',()=>{if((Q&&!Q.done)||(A&&!A.done))bad()});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.name!==undefined){S.teams[+t.dataset.name].name=t.value.trim()||('Team '+(+t.dataset.name+1));drawScores();save();hostPresence()}
+ else if(t.id==='teamCount'){S.n=+t.value;S.turn=S.turn%S.n;drawHub();drawScores();save();hostPresence()}
+ else if(t.id==='buzzMode'){S.buzz=+t.value;save()}
+});
+addEventListener('hashchange',()=>{if(PHONE)return;const v=fromHash()||'hub';if(S&&v!==S.view)show(v)});
+
+function start(d){
+ let s=d&&d.teams?d:null;
+ if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ S=Object.assign(fresh(),s&&s.teams&&s.teams.length===4&&s.used&&s.used.length===25?s:{});
+ show(fromHash()||S.view||'hub');
+}
+</script>
+<script src="games/qrcode.js"></script>
+<script src="games/riddles.js"></script>
+<script src="games/art.js"></script>
+<script src="games/journey.js"></script>
+<script src="games/jericho.js"></script>
+<script src="games/scene.js"></script>
+<script src="games/whoami.js"></script>
+<script src="games/goliath.js"></script>
+<script src="games/emoji.js"></script>
+<script src="games/lions.js"></script>
+<script src="games/memory.js"></script>
+<script src="games/charades.js"></script>
+<script src="games/babel.js"></script>
+<script src="games/verse.js"></script>
+<script>
+window.claude?.hot?.snapshot?.(()=>S);
+const PM=/^#buzzer(?:-([1-4]))?$/.exec(location.hash)||(/^[1-4]$/.test(QS.get('team')||'')?[0,QS.get('team')]:QS.has('buzzer')?[0,0]:null);
+if(PM)phoneStart(+PM[1]||0);
+else window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+$('asPhone').addEventListener('click',e=>{e.preventDefault();try{location.hash='buzzer'}catch(_){}phoneStart(0)});
+roomInit();
+</script>
+</body>
+</html>
