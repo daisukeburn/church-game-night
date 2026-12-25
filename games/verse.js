@@ -33,9 +33,9 @@ REG[11]={mount(root,G){
  ];
  const decks={};
  const pick=l=>{let d=decks[l];if(!d||!d.length)d=decks[l]=G.shuffle(V.map((_,i)=>i).filter(i=>V[i][2]===l));return V[d.pop()]};
- let t=G.first||0,turn=0,cur=null,words=[],tiles=[],next=0,left=0,limit=1,iv=0,phase='ready',msg='';
- root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="start">Start</button></div><div class="vb"><div class="bar"><i></i></div><div class="line"></div><div class="pool"></div><div class="ref"></div></div>`;
- const q=s=>root.querySelector(s),TURNS=()=>G.n*3;
+ let extra=0,t=G.first||0,turn=0,cur=null,words=[],tiles=[],next=0,left=0,limit=1,iv=0,phase='ready',msg='';
+ root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="start">Start</button><button type="button" data-a="more" title="Make the game longer"></button></div><div class="vb"><div class="bar"><i></i></div><div class="line"></div><div class="pool"></div><div class="ref"></div></div>`;
+ const q=s=>root.querySelector(s),TURNS=()=>G.n*3+extra;
  function draw(){
   q('.line').innerHTML=phase==='ready'?'<em>The verse is built here, word by word.</em>':words.slice(0,phase==='done'?words.length:next).map(w=>`<span>${G.esc(w)}</span>`).join('')||'<em>Tap the first word.</em>';
   q('.pool').innerHTML=phase==='go'?tiles.map((x,i)=>`<button type="button" data-a="word" data-i="${i}" class="${x.used?'used':''}">${G.esc(x.w)}</button>`).join(''):'';
@@ -43,6 +43,7 @@ REG[11]={mount(root,G){
   q('.bar i').style.width=(phase==='go'?Math.max(0,left/limit*100):0)+'%';
   q('.note').innerHTML=phase==='go'?`${G.who(t)} builds the verse`:phase==='done'?msg:`${G.who(t)} is up next.`;
   q('.log').textContent=`Turn ${Math.min(turn+1,TURNS())} of ${TURNS()}`+(phase==='go'?`. ${Math.ceil(left)} seconds`:'');
+  {const m=q('[data-a=more]');m.textContent=`+${G.n} verses`;m.hidden=phase==='go'}
   const b=q('[data-a=start]');b.hidden=phase==='go';b.textContent=turn>=TURNS()?'See the results':phase==='ready'?'Start':'Next verse';
   G.turn(phase==='go'?t:-1);
  }
@@ -52,6 +53,8 @@ REG[11]={mount(root,G){
   phase='done';turn++;t=(t+1)%G.n;draw();
  }
  G.on(root,{
+  /* a longer game: one more verse for each team */
+  more(){extra+=G.n;G.beep(660,.1);draw()},
   start(){
    if(turn>=TURNS()){G.finish();return}
    cur=pick(Math.min(3,1+Math.floor(turn/G.n)));words=cur[0].split(' ');

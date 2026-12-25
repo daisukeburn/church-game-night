@@ -13,10 +13,10 @@ REG[6]={mount(root,G){
 .er .bar{width:min(100%,720px);height:18px;border:3px solid var(--ink);border-radius:9px;background:var(--soft);overflow:hidden}
 .er .bar i{display:block;height:100%;background:var(--gold);transition:width .25s linear}
 .er .pts{font:400 clamp(24px,3vw,40px) var(--display)}`);
- const TOTAL=10;
+ let TOTAL=10;
  let opts=[],dead=[];
  let t=G.first||0,round=0,cur=null,phase='ready',who=-1,out=[],start=0,iv=0,hint=false,steal=false,msg='',ansUp=false,frozen=null;
- root.innerHTML=`<div class="gbar"><span class="note"></span><button type="button" class="gold" data-a="next">Next riddle</button><button type="button" data-a="hint">Hint (costs 100)</button><button type="button" class="gold" data-a="check">Check the answer</button><button type="button" class="gold" data-a="right">Correct</button><button type="button" data-a="wrong">Wrong</button><button type="button" data-a="show">Show the answer</button></div>
+ root.innerHTML=`<div class="gbar"><span class="note"></span><button type="button" class="gold" data-a="next">Next riddle</button><button type="button" data-a="more" title="Make the game longer"></button><button type="button" data-a="hint">Hint (costs 100)</button><button type="button" class="gold" data-a="check">Check the answer</button><button type="button" class="gold" data-a="right">Correct</button><button type="button" data-a="wrong">Wrong</button><button type="button" data-a="show">Show the answer</button></div>
   <div class="er"><div class="em"></div><div class="eg"></div><div class="pts"></div><div class="bar"><i></i></div><div class="ans" hidden></div></div>`;
  const q=s=>root.querySelector(s),B=a=>q(`[data-a=${a}]`);
  const secs=()=>(performance.now()-start)/1000;
@@ -30,11 +30,13 @@ REG[6]={mount(root,G){
   q('.pts').hidden=q('.bar').hidden=!open;
   const a=q('.ans');a.hidden=phase!=='shown'&&!ansUp;if(!a.hidden){const em=cur[0].split(' ');a.innerHTML=`${G.esc(cur[1])}<small>${G.esc(cur[2])}</small>`+(cur[4]?`<div class="why"><b>Why these emoji</b>${cur[4].map((w,i)=>`<span><i>${em[i]||''}</i>${G.esc(w)}</span>`).join('')}</div>`:'')}
   q('.note').innerHTML=phase==='ready'?'Read the emoji and name the Bible story.':phase==='shown'?msg:ansUp?`Was ${G.who(who)} right? Worth ${pts()}.`:who>=0?`${G.who(who)} answers out loud${steal?' to steal for 100':''}. Then press Check the answer.`:'Buzz in as soon as you know it!';
-  B('next').hidden=open;B('next').textContent=round>=TOTAL?'See the results':'Next riddle';B('hint').hidden=!open||hint||steal||ansUp;B('check').hidden=!open||who<0||ansUp;B('right').hidden=B('wrong').hidden=!open||who<0||!ansUp;B('show').hidden=!open||ansUp;q('.pts').hidden=q('.bar').hidden=!open||ansUp;
+  B('more').textContent=`+${G.n} riddles`;B('more').hidden=open;B('next').hidden=open;B('next').textContent=round>=TOTAL?'See the results':'Next riddle';B('hint').hidden=!open||hint||steal||ansUp;B('check').hidden=!open||who<0||ansUp;B('right').hidden=B('wrong').hidden=!open||who<0||!ansUp;B('show').hidden=!open||ansUp;q('.pts').hidden=q('.bar').hidden=!open||ansUp;
   G.turn(open&&who>=0?who:-1);tick();
  }
  function reveal(m){clearInterval(iv);G.unlisten();ansUp=false;phase='shown';msg=m;if(!G.buzzMode())t=(t+1)%G.n;draw()}
  const H={
+  /* a longer game: one more riddle for each team */
+  more(){TOTAL+=G.n;G.beep(660,.1);draw()},
   /* the host taps the story the team said; the game judges it. The points stop falling while the host looks. */
   check(){if(phase!=='open'||who<0||ansUp)return;frozen=pts();G.pick(who,opts,opts.indexOf(cur[1]),dead,(ok,i)=>{if(ok==null){frozen=null;return}if(ok){H.right();return}frozen=null;if(i>=0)dead.push(i);H.wrong()})},
   next(){clearInterval(iv);if(round>=TOTAL){G.finish();return}cur=G.riddle('emoji',round<1?1:round<4?2:3);round++;{const same=RIDDLES.emoji.filter(x=>x[1]!==cur[1]&&G.testament(x[2])===G.testament(cur[2])).map(x=>x[1]);opts=[cur[1]].concat(G.shuffle(same).slice(0,5)).sort();dead=[]}phase='open';out=[];hint=false;steal=false;ansUp=false;frozen=null;start=performance.now();who=G.buzzMode()?-1:t;if(G.buzzMode())listen();iv=setInterval(tick,250);draw()},

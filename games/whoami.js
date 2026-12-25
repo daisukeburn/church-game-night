@@ -10,10 +10,10 @@ REG[4]={mount(root,G){
 .wa li.new{animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
 .wa .ans{font:400 clamp(30px,5vw,66px)/1.1 var(--display);color:var(--ok);text-align:center;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
 .wa .ans small{display:block;font:800 18px var(--body);color:var(--mute);margin-top:6px}`);
- const TOTAL=8,VAL=[300,200,100];
+ let TOTAL=8;const VAL=[300,200,100];
  let opts=[],dead=[];
  let t=G.first||0,round=0,cur=null,shown=0,fresh=-1,phase='ready',who=-1,out=[],steal=false,msg='',iv=0,ansUp=false,frozen=0;
- root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="next">Next person</button><button type="button" data-a="clue">Next clue</button><button type="button" class="gold" data-a="check">Check the answer</button><button type="button" class="gold" data-a="right">Correct</button><button type="button" data-a="wrong">Wrong</button><button type="button" data-a="show">Show the answer</button></div><div class="wa"><ol></ol><div class="ans" hidden></div></div>`;
+ root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="next">Next person</button><button type="button" data-a="more" title="Make the game longer"></button><button type="button" data-a="clue">Next clue</button><button type="button" class="gold" data-a="check">Check the answer</button><button type="button" class="gold" data-a="right">Correct</button><button type="button" data-a="wrong">Wrong</button><button type="button" data-a="show">Show the answer</button></div><div class="wa"><ol></ol><div class="ans" hidden></div></div>`;
  const q=s=>root.querySelector(s),B=a=>q(`[data-a=${a}]`);
  const listen=()=>G.listen(team=>{who=team;draw()},out);
  const EX=[['I kept the flock of Jethro my father in law.','I was drawn out of the water.','I led Israel out of Egypt.']];
@@ -23,12 +23,14 @@ REG[4]={mount(root,G){
   const a=q('.ans');a.hidden=phase!=='shown'&&!ansUp;if(!a.hidden)a.innerHTML=`${G.esc(cur[1])}<small>${G.esc(cur[2])}</small>`;
   q('.note').innerHTML=phase==='ready'?'Example clues for Moses. Press Next person to begin.':phase==='shown'?msg:ansUp?`Was ${G.who(who)} right? Worth ${frozen}.`:who>=0?`${G.who(who)} answers out loud${steal?' to steal for 100':''}. Then press Check the answer.`:'Buzz in as soon as you know who it is!';
   q('.log').textContent=cur?`Person ${round} of ${TOTAL}`+(open?`. Worth ${steal?100:VAL[shown-1]} now`:''):'';
-  B('next').hidden=open;B('next').textContent=round>=TOTAL?'See the results':'Next person';
+  B('more').textContent=`+${G.n} people`;B('more').hidden=open;B('next').hidden=open;B('next').textContent=round>=TOTAL?'See the results':'Next person';
   B('clue').hidden=!open||shown>=3||steal||ansUp||G.buzzMode();B('check').hidden=!open||who<0||ansUp;B('right').hidden=B('wrong').hidden=!open||who<0||!ansUp;B('show').hidden=!open||ansUp;
   G.turn(open&&who>=0?who:-1);
  }
  function reveal(m){clearInterval(iv);G.unlisten();ansUp=false;phase='shown';shown=3;msg=m;if(!G.buzzMode())t=(t+1)%G.n;draw()}
  const H={
+  /* a longer game: one more person for each team */
+  more(){TOTAL+=G.n;G.beep(660,.1);draw()},
   /* the host taps the name the team said; the game judges it */
   check(){if(phase!=='open'||who<0||ansUp)return;G.pick(who,opts,opts.indexOf(cur[1]),dead,(ok,i)=>{if(ok==null)return;if(ok)H.right();else{if(i>=0)dead.push(i);H.wrong()}})},
   next(){clearInterval(iv);if(round>=TOTAL){G.finish();return}

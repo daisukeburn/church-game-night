@@ -67,11 +67,11 @@ REG[3]={mount(root,G){
   ['The birth of Jesus','Luke 2','nativity'],['Moses and the burning bush','Exodus 3','bush'],['Crossing the Red sea','Exodus 14','redsea'],['Feeding the five thousand','Matthew 14','loaves'],
   ['Adam and Eve in the garden','Genesis 3','eden'],['The walls of Jericho','Joshua 6','jericho'],['The tower of Babel','Genesis 11','babel'],['The great catch of fishes','Luke 5','fishers']];
  const TILE=['#ff5a5f','#2f9bff','#22b86b','#ff9f1c','#8b5cf6'];
- const ROUNDS=6;
+ let ROUNDS=6;
  const LIST=SCENES.map(x=>x[0]).sort();
  let worth=0,judge=false,result='';
  let dead=[],played=0,order=G.shuffle(SCENES.map((_,i)=>i)),at=0,open,t=G.first||0,picked,solved,shown=-1;
- root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="show">Show the answer</button><button type="button" class="gold" data-a="right">Correct</button><button type="button" data-a="wrong">Wrong</button><button type="button" data-a="pass">No guess, next team</button><button type="button" data-a="next">Next scene</button></div><div class="sc"></div>`;
+ root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="show">Show the answer</button><button type="button" class="gold" data-a="right">Correct</button><button type="button" data-a="wrong">Wrong</button><button type="button" data-a="pass">No guess, next team</button><button type="button" data-a="next">Next scene</button><button type="button" data-a="more" title="Make the game longer"></button></div><div class="sc"></div>`;
  const q=s=>root.querySelector(s);
  function draw(){
   const [ans,ref,key]=SCENES[order[at]],left=N-open.length;
@@ -82,6 +82,7 @@ REG[3]={mount(root,G){
   q('.note').innerHTML=solved?`${G.esc(ans)} <span class="log">${ref}</span>`+(judge?` Was ${G.who(t)} right? Worth ${worth}.`:result?` ${result}`:''):bz?(picked?`${G.who(t)} buzzed in. Guess the scene!`:'Host removes a piece. Buzz in to guess.'):`${G.who(t)}: ${picked?'say your guess out loud, or pass':'pick one piece to remove'}`;
   q('[data-a=pass]').textContent=bz?'Wrong guess':'No guess, next team';
   q('.gbar>.log').textContent=solved?'':`Scene ${played+1} of ${ROUNDS}. Worth ${left*PTS} points now`;
+  {const m=q('[data-a=more]'),add=Math.min(G.n,SCENES.length-ROUNDS);m.textContent=`+${add} scenes`;m.hidden=add<1||judge}
   q('[data-a=next]').textContent=played+1>=ROUNDS?'See the results':'Next scene';
   q('[data-a=show]').hidden=q('[data-a=pass]').hidden=solved||!picked;
   q('[data-a=right]').hidden=q('[data-a=wrong]').hidden=!judge;
@@ -91,6 +92,8 @@ REG[3]={mount(root,G){
  const hear=()=>{if(G.buzzMode())G.listen(team=>{if(solved||picked||!open.length){hear();return}t=team;picked=true;draw()})};
  function fresh(){dead=[];open=[];picked=false;solved=false;judge=false;result='';hear();draw()}
  const H={
+  /* a longer game: one more scene for each team, up to all twelve pictures */
+  more(){ROUNDS=Math.min(SCENES.length,ROUNDS+G.n);G.beep(660,.1);draw()},
   tile(b){if(picked||solved)return;open.push(+b.dataset.i);if(!G.buzzMode())picked=true;G.beep(520,.1);draw()},
   /* The team has said its guess. The whole picture and its name are shown, then the host marks the guess right or wrong.
      No list of scenes is put on the screen, so nothing is given away about the scenes still to come. */

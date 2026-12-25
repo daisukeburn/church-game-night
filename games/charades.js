@@ -21,9 +21,9 @@ REG[9]={mount(root,G){
  /* The wheel is one drawing: six wedges, each with its own label down the middle, so a label can never sit on the wrong colour. Wedge i is centred i*60+30 degrees clockwise from the top. */
  const WCOL=['#e2504c','#2f8fe0','#e39a1c','#27a877','#9a63e6','#d9578f'],pt=a=>(150*Math.sin(a*Math.PI/180)).toFixed(1)+' '+(-150*Math.cos(a*Math.PI/180)).toFixed(1);
  const wheelSvg=`<svg viewBox="-152 -152 304 304" xmlns="http://www.w3.org/2000/svg">${CATS.map((c,i)=>`<path d="M0 0L${pt(i*60)}A150 150 0 0 1 ${pt(i*60+60)}Z" fill="${WCOL[i]}" stroke="#1d2a4d" stroke-width="3"/><text transform="rotate(${i*60+30-90}) translate(90 0)" text-anchor="middle" dominant-baseline="central" font-family="Nunito,Segoe UI,sans-serif" font-weight="900" font-size="16" fill="#fff" stroke="#1d2a4d" stroke-width="3.5" paint-order="stroke">${G.esc(c[0])}</text>`).join('')}<circle r="15" fill="#fff" stroke="#1d2a4d" stroke-width="4"/></svg>`;
- let t=G.first||0,rot=0,phase='spin',cat=0,secret='',left=60,iv=0,to=0,used={},turns=0;
+ let t=G.first||0,rot=0,phase='spin',cat=0,secret='',left=60,iv=0,to=0,used={},turns=0,LIMIT=G.n*3;
  const secs=()=>[60,50,40,30][Math.min(3,Math.floor(turns/G.n))];
- root.innerHTML=`<div class="gbar"><span class="note"></span></div><div class="ch">
+ root.innerHTML=`<div class="gbar"><span class="note"></span><button type="button" data-a="more" title="Make the game longer"></button></div><div class="ch">
   <div class="wheelbox"><div class="wheel">${wheelSvg}</div></div>
   <div class="chcard"><h3></h3><div class="secret"></div><div class="time" hidden></div><div class="gbar">
    <button type="button" class="gold" data-a="spin">Spin the wheel</button>
@@ -33,7 +33,7 @@ REG[9]={mount(root,G){
    <button type="button" data-a="miss">Not guessed</button></div></div></div>`;
  const q=s=>root.querySelector(s),B=a=>q(`[data-a=${a}]`);
  function draw(){
-  q('.note').innerHTML=`${G.who(t)} sends up an actor. ${secs()} seconds this round. Turn ${Math.min(turns+1,G.n*3)} of ${G.n*3}.`;
+  q('.note').innerHTML=`${G.who(t)} sends up an actor. ${secs()} seconds this round. Turn ${Math.min(turns+1,LIMIT)} of ${LIMIT}.`;q('[data-a=more]').textContent=`+${G.n} turns`;
   q('h3').textContent=phase==='spin'?'Spin for a category':phase==='spinning'?'Spinning\u2026':CATS[cat][0];
   if(phase!=='peek')q('.secret').textContent=phase==='spin'||phase==='spinning'?'':phase==='act'?'Act it out. No words!':secret;
   B('spin').hidden=phase!=='spin';B('peek').hidden=B('start').hidden=phase!=='peek';
@@ -43,10 +43,12 @@ REG[9]={mount(root,G){
  const peek=B('peek');
  peek.onpointerdown=()=>{q('.secret').textContent=secret};
  peek.onpointerup=peek.onpointerleave=peek.onpointercancel=()=>{if(phase==='peek')q('.secret').textContent='Everyone else, eyes closed while the actor looks.'};
- function end(ok){clearInterval(iv);if(ok){G.add(t,200);G.good()}else G.bad();phase='done';draw();q('.secret').textContent=secret;to=setTimeout(()=>{turns++;if(turns>=G.n*3){G.finish();return}t=(t+1)%G.n;phase='spin';draw()},2500)}
+ function end(ok){clearInterval(iv);if(ok){G.add(t,200);G.good()}else G.bad();phase='done';draw();q('.secret').textContent=secret;to=setTimeout(()=>{turns++;if(turns>=LIMIT){G.finish();return}t=(t+1)%G.n;phase='spin';draw()},2500)}
  /* the host may hand the turn to any team */
  G.setTurn=i=>{if(phase==='spin'||phase==='peek'){t=i;draw()}else t=(i+G.n-1)%G.n};
  G.on(root,{
+  /* a longer game: one more turn for each team */
+  more(){LIMIT+=G.n;G.beep(660,.1);draw()},
   spin(){if(phase!=='spin')return;phase='spinning';cat=Math.floor(Math.random()*6);
    rot=Math.ceil(rot/360)*360+1440+(360-(cat*60+30));q('.wheel').style.transform=`rotate(${rot}deg)`;draw();
    to=setTimeout(()=>{const list=CATS[cat][1];used[cat]=(used[cat]||G.shuffle(list.map((_,i)=>i)));if(!used[cat].length)used[cat]=G.shuffle(list.map((_,i)=>i));

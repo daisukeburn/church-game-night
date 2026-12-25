@@ -61,7 +61,7 @@ REG[12]={mount(root,G){
   ['Behold, I stand at the door, and knock: if any man hear my voice, and open the door, I will come in to him, and will sup with him, and he with me.','','Revelation 3:20',3],
   ['And as ye would that men should do to you, do ye also to them likewise.','','Luke 6:31',3]
  ];
- const PER=5,TIME=40,n=G.n,TURNS=PER*n;
+ const PER=5,TIME=40,n=G.n;let TURNS=PER*n;
  /* which words of a differ from b: the words left out of their longest common run */
  function odd(a,b){const m=a.length,k=b.length,L=Array.from({length:m+1},()=>Array(k+1).fill(0));
   for(let i=m-1;i>=0;i--)for(let j=k-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
@@ -78,7 +78,7 @@ REG[12]={mount(root,G){
   const c=free.filter(v=>v[3]===lv&&!!v[1]===want);const d=c.length?c:free.filter(v=>v[3]===lv);const e=d.length?d:free;
   deck.push(e[Math.floor(Math.random()*e.length)])}
  let t=G.first||0,turn=0,cur=null,shown=[],bad=[],phase='ready',left=TIME,iv=0,streak=Array(n).fill(0),call=null,right=false,found=null,msg='';
- root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="next">Show the verse</button></div><div class="tt"><div class="bar"><i></i></div><div class="ref"></div><div class="vs"></div><div class="out"></div><div class="calls"><button type="button" class="yes" data-a="exact">Exact</button><button type="button" class="no" data-a="twisted">Twisted</button></div><div class="streak"></div></div>`;
+ root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="next">Show the verse</button><button type="button" data-a="more" title="Make the game longer"></button></div><div class="tt"><div class="bar"><i></i></div><div class="ref"></div><div class="vs"></div><div class="out"></div><div class="calls"><button type="button" class="yes" data-a="exact">Exact</button><button type="button" class="no" data-a="twisted">Twisted</button></div><div class="streak"></div></div>`;
  const q=s=>root.querySelector(s);
  function draw(){
   const twisted=cur&&!!cur[1];
@@ -94,6 +94,7 @@ REG[12]={mount(root,G){
   q('.streak').textContent=phase==='ready'?'':streak[phase==='done'?(t+n-1)%n:t]>1?`${G.name(phase==='done'?(t+n-1)%n:t)}: ${streak[phase==='done'?(t+n-1)%n:t]} right in a row`:'';
   q('.note').innerHTML=phase==='ask'?`${G.who(t)}: exact or twisted?`:phase==='find'?`Right, it is twisted. ${G.who(t)}: tap the word that was changed for 200 more.`:phase==='done'?msg:`${G.who(t)} is up next.`;
   q('.log').textContent=`Verse ${Math.min(turn+1,TURNS)} of ${TURNS}`+(phase==='ask'?`. ${Math.ceil(left)} seconds`:'');
+  {const m=q('[data-a=more]'),add=Math.min(n,V.length-TURNS);m.textContent=`+${add} verses`;m.hidden=add<1||phase==='ask'||phase==='find'}
   const b=q('[data-a=next]');b.hidden=phase==='ask'||phase==='find';b.textContent=turn>=TURNS?'See the results':phase==='ready'?'Show the verse':'Next verse';
   G.turn(phase==='ask'||phase==='find'?t:-1);
  }
@@ -107,6 +108,8 @@ REG[12]={mount(root,G){
   G.beep(880,.2);right=true;call=100+bonus;phase='find';draw();
  }
  const H={
+  /* a longer game: one more verse for each team, drawn from the hardest verses not yet used */
+  more(){const add=Math.min(n,V.length-TURNS);for(let k=0;k<add;k++){const free=V.filter(v=>!deck.includes(v)),hard=free.filter(v=>v[3]===3),p=hard.length?hard:free;deck.push(p[Math.floor(Math.random()*p.length)])}TURNS+=add;G.beep(660,.1);draw()},
   next(){
    if(turn>=TURNS){G.finish();return}
    cur=deck[turn];shown=(cur[1]||cur[0]).split(' ');bad=cur[1]?odd(shown,cur[0].split(' ')):[];found=null;
