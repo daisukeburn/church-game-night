@@ -12,7 +12,7 @@ REG[4]={mount(root,G){
 .wa .ans small{display:block;font:800 18px var(--body);color:var(--mute);margin-top:6px}`);
  const TOTAL=8,VAL=[300,200,100];
  let opts=[],dead=[];
- let t=0,round=0,cur=null,shown=0,fresh=-1,phase='ready',who=-1,out=[],steal=false,msg='',iv=0,ansUp=false,frozen=0;
+ let t=G.first||0,round=0,cur=null,shown=0,fresh=-1,phase='ready',who=-1,out=[],steal=false,msg='',iv=0,ansUp=false,frozen=0;
  root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="next">Next person</button><button type="button" data-a="clue">Next clue</button><button type="button" class="gold" data-a="check">Check the answer</button><button type="button" class="gold" data-a="right">Correct</button><button type="button" data-a="wrong">Wrong</button><button type="button" data-a="show">Show the answer</button></div><div class="wa"><ol></ol><div class="ans" hidden></div></div>`;
  const q=s=>root.querySelector(s),B=a=>q(`[data-a=${a}]`);
  const listen=()=>G.listen(team=>{who=team;draw()},out);

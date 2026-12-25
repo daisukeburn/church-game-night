@@ -19,7 +19,7 @@ REG[8]={mount(root,G){
   G.turn(over?-1:t);
  }
  function finish(text){over=true;q('.banner').hidden=false;q('.banner').textContent=text;draw();G.finish()}
- function reset(){clearTimeout(timer);cards=G.shuffle([...AN,...AN]).map(a=>({a,up:false,done:false}));sel=[];lock=false;miss=0;t=0;over=false;q('.banner').hidden=true;draw()}
+ function reset(){clearTimeout(timer);cards=G.shuffle([...AN,...AN]).map(a=>({a,up:false,done:false}));sel=[];lock=false;miss=0;t=G.first||0;over=false;q('.banner').hidden=true;draw()}
  G.on(root,{reset,flip(b){
   const i=+b.dataset.i,c=cards[i];
   if(over||lock||c.up||c.done)return;

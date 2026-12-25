@@ -11,7 +11,7 @@ REG[6]={mount(root,G){
 .er .pts{font:400 clamp(24px,3vw,40px) var(--display)}`);
  const TOTAL=10;
  let opts=[],dead=[];
- let t=0,round=0,cur=null,phase='ready',who=-1,out=[],start=0,iv=0,hint=false,steal=false,msg='',ansUp=false,frozen=null;
+ let t=G.first||0,round=0,cur=null,phase='ready',who=-1,out=[],start=0,iv=0,hint=false,steal=false,msg='',ansUp=false,frozen=null;
  root.innerHTML=`<div class="gbar"><span class="note"></span><button type="button" class="gold" data-a="next">Next riddle</button><button type="button" data-a="hint">Hint (costs 100)</button><button type="button" class="gold" data-a="check">Check the answer</button><button type="button" class="gold" data-a="right">Correct</button><button type="button" data-a="wrong">Wrong</button><button type="button" data-a="show">Show the answer</button></div>
   <div class="er"><div class="em"></div><div class="eg"></div><div class="pts"></div><div class="bar"><i></i></div><div class="ans" hidden></div></div>`;
  const q=s=>root.querySelector(s),B=a=>q(`[data-a=${a}]`);

@@ -50,7 +50,7 @@ REG[1]={mount(root,G){
   to=setTimeout(()=>{clearInterval(iv);const roll=1+Math.floor(Math.random()*6);die.innerHTML=face(roll);die.className='dice land';p.textContent=`${roll}!`;G.beep(880,.25);
    to=setTimeout(()=>{box.hidden=true;cb(roll)},1300)},1700);
  }
- function reset(){clearInterval(iv);clearTimeout(to);q('.dicebox').hidden=true;pos=Array(G.n).fill(0);t=0;over=false;busy=false;moved=-1;log='';q('.banner').hidden=true;draw()}
+ function reset(){clearInterval(iv);clearTimeout(to);q('.dicebox').hidden=true;pos=Array(G.n).fill(0);t=G.first||0;over=false;busy=false;moved=-1;log='';q('.banner').hidden=true;draw()}
  G.on(root,{reset,ask(){
   if(over||busy)return;
   G.ask(t,(ok,help)=>{

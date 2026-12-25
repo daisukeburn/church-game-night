@@ -21,7 +21,7 @@ REG[9]={mount(root,G){
  /* The wheel is one drawing: six wedges, each with its own label down the middle, so a label can never sit on the wrong colour. Wedge i is centred i*60+30 degrees clockwise from the top. */
  const WCOL=['#e2504c','#2f8fe0','#e39a1c','#27a877','#9a63e6','#d9578f'],pt=a=>(150*Math.sin(a*Math.PI/180)).toFixed(1)+' '+(-150*Math.cos(a*Math.PI/180)).toFixed(1);
  const wheelSvg=`<svg viewBox="-152 -152 304 304" xmlns="http://www.w3.org/2000/svg">${CATS.map((c,i)=>`<path d="M0 0L${pt(i*60)}A150 150 0 0 1 ${pt(i*60+60)}Z" fill="${WCOL[i]}" stroke="#1d2a4d" stroke-width="3"/><text transform="rotate(${i*60+30-90}) translate(90 0)" text-anchor="middle" dominant-baseline="central" font-family="Nunito,Segoe UI,sans-serif" font-weight="900" font-size="16" fill="#fff" stroke="#1d2a4d" stroke-width="3.5" paint-order="stroke">${G.esc(c[0])}</text>`).join('')}<circle r="15" fill="#fff" stroke="#1d2a4d" stroke-width="4"/></svg>`;
- let t=0,rot=0,phase='spin',cat=0,secret='',left=60,iv=0,to=0,used={},turns=0;
+ let t=G.first||0,rot=0,phase='spin',cat=0,secret='',left=60,iv=0,to=0,used={},turns=0;
  const secs=()=>[60,50,40,30][Math.min(3,Math.floor(turns/G.n))];
  root.innerHTML=`<div class="gbar"><span class="note"></span></div><div class="ch">
   <div class="wheelbox"><div class="wheel">${wheelSvg}</div></div>

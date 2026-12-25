@@ -70,7 +70,7 @@ REG[3]={mount(root,G){
  const ROUNDS=6;
  const LIST=SCENES.map(x=>x[0]).sort();
  let worth=0,judge=false,result='';
- let dead=[],played=0,order=G.shuffle(SCENES.map((_,i)=>i)),at=0,open,t=0,picked,solved,shown=-1;
+ let dead=[],played=0,order=G.shuffle(SCENES.map((_,i)=>i)),at=0,open,t=G.first||0,picked,solved,shown=-1;
  root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="show">Show the answer</button><button type="button" class="gold" data-a="right">Correct</button><button type="button" data-a="wrong">Wrong</button><button type="button" data-a="pass">No guess, next team</button><button type="button" data-a="next">Next scene</button></div><div class="sc"></div>`;
  const q=s=>root.querySelector(s);
  function draw(){

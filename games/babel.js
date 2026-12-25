@@ -6,7 +6,7 @@ REG[10]={mount(root,G){
  let stack,blk,phase,t,raf=0,last=performance.now(),msg,bits;
  function note(){q('.note').innerHTML=phase==='slide'?`${G.who(t)}: drop it when it is over the tower.`:msg||'';
   q('.log').textContent=`${stack.length-1} blocks high`;q('[data-a=drop]').hidden=phase!=='slide';G.turn(phase==='over'?-1:t)}
- function reset(){stack=[{x:500,w:280,c:'#8a6a2a'}];blk=null;bits=[];t=0;msg='';spawn()}
+ function reset(){stack=[{x:500,w:280,c:'#8a6a2a'}];blk=null;bits=[];t=G.first||0;msg='';spawn()}
  function spawn(){const n=stack.length;blk={x:110+Math.random()*780,y:40,w:Math.max(64,190-n*10),v:(230+n*22)*(Math.random()<.5?-1:1)};phase='slide';note()}
  const cam=()=>Math.max(0,stack.length-9)*H;
  function drop(){if(phase==='slide'){phase='fall';note()}}

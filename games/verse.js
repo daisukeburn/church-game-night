@@ -33,7 +33,7 @@ REG[11]={mount(root,G){
  ];
  const decks={};
  const pick=l=>{let d=decks[l];if(!d||!d.length)d=decks[l]=G.shuffle(V.map((_,i)=>i).filter(i=>V[i][2]===l));return V[d.pop()]};
- let t=0,turn=0,cur=null,words=[],tiles=[],next=0,left=0,limit=1,iv=0,phase='ready',msg='';
+ let t=G.first||0,turn=0,cur=null,words=[],tiles=[],next=0,left=0,limit=1,iv=0,phase='ready',msg='';
  root.innerHTML=`<div class="gbar"><span class="note"></span><span class="log"></span><button type="button" class="gold" data-a="start">Start</button></div><div class="vb"><div class="bar"><i></i></div><div class="line"></div><div class="pool"></div><div class="ref"></div></div>`;
  const q=s=>root.querySelector(s),TURNS=()=>G.n*3;
  function draw(){
