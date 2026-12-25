@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Church game night</title>
 <meta name="claude:search" content="A game hub for church fellowship and youth nights, shown on a projector or TV. A host sets up two to four teams, picks a game from a menu of twelve Bible games, and runs it with a shared scoreboard. The games include a Bible quiz board with a final wager round, a board race, emoji riddles, a slingshot game, memory match, charades, a name race and a block stacking tower, on a dark blue stage. Also called a Bible trivia game show or Bible Jeopardy style quiz.">
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Noto+Color+Emoji&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
 /* Plan: bright cartoon. Sky-blue page, white cards with thick navy outlines and hard drop shadows, sunny yellow for the main action. Chunky rounded type for a projector. */
 :root{color-scheme:light;--night:#bfe6ff;--panel:#ffffff;--line:#1d2a4d;--gold:#ffcf33;--hot:#f2542d;--ink:#1d2a4d;--mute:#55628a;--soft:#eef6ff;
@@ -69,6 +69,8 @@ main{flex:1;overflow:auto;padding:20px}
 #setup #buzzMode{width:10em}
 #jep{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%;margin-top:6px}
 #jep .h{flex:1;min-width:120px;text-align:center;border:4px solid var(--ink);border-radius:18px;padding:10px;background:color-mix(in srgb,var(--c) 16%,#fff);box-shadow:0 5px 0 var(--c);transition:opacity .3s,transform .3s}
+/* one emoji font on every computer, so the pictures look the same as they were chosen */
+#jep .h i,.er .em,.er .why i,#qText.big{font-family:'Noto Color Emoji','Segoe UI Emoji','Apple Color Emoji',sans-serif}
 #jep .h i{display:block;font-style:normal;font-size:clamp(54px,7vw,96px);line-height:1.1}
 #jep .h b{font:400 clamp(16px,1.6vw,24px) var(--display)}
 #jep .h.shake i{animation:jepshake .32s infinite}
